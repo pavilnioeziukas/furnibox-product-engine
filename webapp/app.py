@@ -56,6 +56,7 @@ from purchase_price_adjustments_import import (
     load_purchase_price_excel_adjustments,
     summarize_preview,
 )
+from webapp.invoice_delivery_check import invoice_check_status, set_invoice_check
 from webapp.product_engine import ProductEngineSettings, load_actions
 from pricing_table_view import snapshot as pricing_snapshot, summary as pricing_summary, steps as pricing_steps, ADDONS as TABLE_ADDONS
 from odoo_tools import OdooConfig
@@ -3456,7 +3457,35 @@ def bootstraps():
         except Exception as exc:
             state = {"state": "error", "detail": str(exc)}
         environments.append({"key": key, "label": label, **state})
-    return render_template("bootstraps.html", environments=environments, action_name=DELIVERED_ACTION_NAME, csrf_token=csrf_token, audit=_read_bootstrap_audit())
+    try:
+        invoice_check = invoice_check_status(BootstrapClient(_bootstrap_config("production")))
+    except Exception:
+        app.logger.exception("Could not read invoice delivery check status")
+        invoice_check = None
+    return render_template("bootstraps.html", environments=environments, action_name=DELIVERED_ACTION_NAME, csrf_token=csrf_token, audit=_read_bootstrap_audit(), invoice_check=invoice_check)
+
+
+@app.post("/bootstraps/invoice-delivery-check/<operation>")
+def change_invoice_delivery_check(operation: str):
+    _require_bootstrap_manager()
+    if not session.get("authenticated"):
+        abort(403)
+    if operation not in {"install", "uninstall"}:
+        abort(404)
+    token = session.get("bootstrap_csrf")
+    if not token or not secrets.compare_digest(request.form.get("csrf_token", ""), token):
+        abort(400)
+    if request.form.get("production_confirmation") != "PRODUCTION":
+        flash("Production veiksmui įrašykite PRODUCTION.")
+        return redirect(url_for("bootstraps"))
+    try:
+        result = set_invoice_check(BootstrapClient(_bootstrap_config("production")), operation == "install")
+    except Exception:
+        app.logger.exception("Could not change invoice delivery check")
+        result = "Veiksmo patvirtinti nepavyko. Patikrinkite rodomą Odoo būseną."
+    _write_bootstrap_audit("production", f"#44 {operation}", result)
+    flash(f"#44 – {result}")
+    return redirect(url_for("bootstraps"))
 
 
 @app.post("/bootstraps/delivered-quantity/<environment>/<operation>")
