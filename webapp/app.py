@@ -56,6 +56,7 @@ from purchase_price_adjustments_import import (
     load_purchase_price_excel_adjustments,
     summarize_preview,
 )
+from webapp import pickc_zero_demand
 from webapp.invoice_delivery_check import invoice_check_status, set_invoice_check
 from webapp.product_engine import ProductEngineSettings, load_actions
 from pricing_table_view import snapshot as pricing_snapshot, summary as pricing_summary, steps as pricing_steps, ADDONS as TABLE_ADDONS
@@ -77,6 +78,7 @@ BOOTSTRAP_AUDIT_FILE = STATE_DIR / "bootstrap-audit.jsonl"
 BOOTSTRAP_ENVIRONMENTS = {"stage": "Stage", "production": "Production"}
 # Available only behind the Product Engine password-protected session.
 BOOTSTRAP_MANAGER_ENABLED = bool(SETTINGS.web_password)
+PICKC_BOOTSTRAP_LOCK = threading.Lock()
 
 UPLOAD_DIR = STATE_DIR / "uploads"
 CHUNK_UPLOAD_DIR = UPLOAD_DIR / ".chunks"
@@ -3462,7 +3464,15 @@ def bootstraps():
     except Exception:
         app.logger.exception("Could not read invoice delivery check status")
         invoice_check = None
-    return render_template("bootstraps.html", environments=environments, action_name=DELIVERED_ACTION_NAME, csrf_token=csrf_token, audit=_read_bootstrap_audit(), invoice_check=invoice_check)
+    pickc_environments = []
+    for key, label in BOOTSTRAP_ENVIRONMENTS.items():
+        try:
+            state = pickc_zero_demand.status(BootstrapClient(_bootstrap_config(key)), key)
+        except Exception:
+            app.logger.exception("Could not read #41 automation status for %s", key)
+            state = {"state": "error", "detail": "Taisyklės būsenos nuskaityti nepavyko."}
+        pickc_environments.append({"key": key, "label": label, **state})
+    return render_template("bootstraps.html", pickc_environments=pickc_environments, environments=environments, action_name=DELIVERED_ACTION_NAME, csrf_token=csrf_token, audit=_read_bootstrap_audit(), invoice_check=invoice_check)
 
 
 @app.post("/bootstraps/invoice-delivery-check/<operation>")
@@ -3511,6 +3521,42 @@ def change_delivered_quantity_bootstrap(environment: str, operation: str):
     except Exception as exc:
         _write_bootstrap_audit(environment, operation, f"error: {exc}")
         flash(f"Veiksmas nepavyko: {exc}")
+    return redirect(url_for("bootstraps"))
+
+
+@app.post("/bootstraps/pickc-zero-demand/<environment>/<operation>")
+def change_pickc_zero_demand(environment: str, operation: str):
+    _require_bootstrap_manager()
+    if not session.get("authenticated"):
+        abort(403)
+    if environment not in BOOTSTRAP_ENVIRONMENTS or operation not in {"install", "uninstall"}:
+        abort(404)
+    token = session.get("bootstrap_csrf")
+    if not token or not secrets.compare_digest(
+        request.form.get("csrf_token", "").encode(), token.encode()
+    ):
+        abort(400)
+    if environment == "production" and request.form.get("production_confirmation") != "PRODUCTION":
+        flash("Production veiksmui įrašykite PRODUCTION.")
+        return redirect(url_for("bootstraps"))
+    try:
+        with PICKC_BOOTSTRAP_LOCK:
+            client = BootstrapClient(_bootstrap_config(environment))
+            if operation == "install":
+                rule_id = pickc_zero_demand.install(client, WRITE_CONFIRMATION, environment)
+                result = f"Taisyklė įdiegta (ID {rule_id})."
+                expected = "installed"
+            else:
+                archived = pickc_zero_demand.uninstall(client, WRITE_CONFIRMATION, environment)
+                result = "Taisyklė archyvuota." if archived else "Taisyklė jau išjungta."
+                expected = "not_installed"
+            if pickc_zero_demand.status(client, environment)["state"] != expected:
+                raise RuntimeError("Odoo automation state did not match the requested operation.")
+    except Exception:
+        app.logger.exception("Could not change #41 automation for %s", environment)
+        result = "Veiksmo patvirtinti nepavyko. Patikrinkite rodomą Odoo būseną."
+    _write_bootstrap_audit(environment, f"#41 {operation}", result)
+    flash(f"#41 · {BOOTSTRAP_ENVIRONMENTS[environment]} · {result}")
     return redirect(url_for("bootstraps"))
 
 
