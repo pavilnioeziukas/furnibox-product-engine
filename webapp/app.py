@@ -482,6 +482,13 @@ def product_engine_context() -> dict[str, Any]:
 
 @app.before_request
 def require_login():
+    if os.getenv("FURNIBOX_VALIDATION_PREVIEW") == "1":
+        if request.endpoint not in {"login", "logout", "health", "static", "index", "validate_product_template"}:
+            abort(404)
+        if request.endpoint == "index":
+            return redirect(url_for("validate_product_template"))
+        if request.endpoint in {"login", "validate_product_template"} and not auth_enabled():
+            abort(503)
     if (
         request.endpoint
         in {
