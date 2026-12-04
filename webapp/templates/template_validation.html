@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Patikrinti šabloną{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Patikrinti šabloną</h1>
+  <form class="upload" method="post" enctype="multipart/form-data">
+    <label for="template-file">Produktų ir BOM šablonas (.xlsx)</label>
+    <input id="template-file" type="file" name="file" accept=".xlsx" required>
+    <button class="primary" type="submit">Patikrinti</button>
+  </form>
+  {% if result %}
+    <h2>{{ result.filename }}</h2>
+    <p role="status"><strong>{{ result.status }}</strong></p>
+    {% if result.completed %}
+      <p>Kurtini produktai: {{ result.new_count }} · Esami produktų kodai: {{ result.existing_count }}</p>
+    {% endif %}
+    <p>Eilutės, kurias reikia taisyti: {{ result.issue_count }}</p>
+    {% if result.issues %}
+    <h3>Problemos</h3>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Lapas</th><th>Eilutė</th><th>Laukas</th><th>Produkto kodas</th><th>Ką pataisyti</th></tr></thead>
+      <tbody>
+        {% for issue in result.issues %}
+        <tr><td>{{ issue.sheet }}</td><td>{{ issue.row or '–' }}</td><td>{{ issue.field }}</td><td>{{ issue.code }}</td><td>{{ issue.message }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+    {% if result.products %}
+    <h3>Produktų kodai</h3>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Eilutė</th><th>Kodas</th><th>Būsena</th><th>Odoo kortelės</th></tr></thead>
+      <tbody>
+        {% for row, code, status, links in result.products %}
+        <tr><td>{{ row }}</td><td>{{ code }}</td><td>{{ status }}</td><td>{% for label, url in links %}<div><a href="{{ url }}">{{ label }}</a></div>{% endfor %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+    {% if result.boms %}
+    <h3>Esami BOM</h3>
+    <ul>{% for code, links in result.boms.items() %}
+      <li>{{ code }}{% for label, url in links %} · <a href="{{ url }}">{{ label }}</a>{% endfor %}</li>
+    {% endfor %}</ul>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}
