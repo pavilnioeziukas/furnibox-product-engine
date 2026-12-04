@@ -49,7 +49,9 @@ from purchase_price_adjustments_import import (
     summarize_preview,
 )
 from webapp.product_engine import ProductEngineSettings, load_actions
-from odoo_tools import OdooConfig
+from odoo_tools import OdooConfig, OdooConnectionError
+from webapp.template_odoo import compare_template
+from webapp.template_validation import PRODUCTS, read_template, validate_rows
 from odoo_tools.bootstraps.sale_delivered_manual import (
     ACTION_NAME as DELIVERED_ACTION_NAME,
     WRITE_CONFIRMATION,
@@ -1015,6 +1017,45 @@ def index():
         show_bom_workspace=SETTINGS.show_bom_workspace,
         price_lists=price_list_summary(),
     )
+
+
+@app.route("/template-validation", methods=["GET", "POST"])
+def validate_product_template():
+    if request.method == "GET":
+        return render_template("template_validation.html", result=None)
+
+    file = request.files.get("file")
+    if file is None or not file.filename or not file.filename.lower().endswith(".xlsx"):
+        abort(400, "Pasirinkite Excel .xlsx failą.")
+
+    rows, issues = read_template(file.stream)
+    products, boms = [], {}
+    completed = False
+    if issues:
+        status = "Patikra nebaigta. Pataisykite failo struktūrą."
+    else:
+        validate_rows(rows, issues)
+        try:
+            products, boms, completed = compare_template(_bootstrap_config("production"), rows, issues)
+        except (OdooConnectionError, ValueError):
+            status = "Patikra nebaigta. Nepavyko sutikrinti duomenų su produkcine Odoo."
+        else:
+            status = "Patikra baigta." if completed else "Patikra nebaigta. Nepavyko patikrinti Purchase Group."
+
+    product_issue_rows = {i["row"] for i in issues if i["sheet"] == PRODUCTS}
+    result = {
+        "filename": file.filename,
+        "status": status,
+        "completed": completed,
+        "new_count": sum(state == "Naujas" and row not in product_issue_rows
+                         for row, _, state, _ in products),
+        "existing_count": len({code for _, code, state, _ in products if state == "Esamas"}),
+        "issue_count": len({(i["sheet"], i["row"]) for i in issues if i["row"] and i["row"] > 1}),
+        "issues": issues,
+        "products": products,
+        "boms": boms,
+    }
+    return render_template("template_validation.html", result=result)
 
 
 @app.get("/price-lists")
