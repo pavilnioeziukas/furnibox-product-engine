@@ -16,6 +16,7 @@ from io import BytesIO
 
 from openpyxl import Workbook
 from odoo_tools import OdooClient
+from odoo_tools.bootstraps.sale_delivered_manual import BootstrapClient
 from webapp.app import _bootstrap_config, app
 from webapp.template_stage_import import require_stage
 from webapp.template_validation import SCHEMA
@@ -32,6 +33,9 @@ try:
     groups = client.search_read("purchase.grouping", [], ["name"], limit=1)
     centers = client.search_read("mrp.workcenter", [], ["name"], limit=1)
     categories = client.search_read("product.category", [], ["complete_name"], limit=1)
+    if not groups and not matches and centers and categories:
+        group_id = BootstrapClient(config).execute("purchase.grouping", "create", [{"name": "F49 Stage acceptance"}])
+        groups = client.read("purchase.grouping", [group_id], ["name"])
     if matches or not (groups and centers and categories):
         print("FURNIBOX49_STAGE", "existing=" + str(len(matches)),
               "groups=" + str(bool(groups)), "centers=" + str(bool(centers)),
