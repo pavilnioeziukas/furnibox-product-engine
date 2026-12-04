@@ -34,7 +34,15 @@ try:
     centers = client.search_read("mrp.workcenter", [], ["name"], limit=1)
     categories = client.search_read("product.category", [], ["complete_name"], limit=1)
     if not groups and not matches and centers and categories:
-        group_id = BootstrapClient(config).execute("purchase.grouping", "create", [{"name": "F49 Stage acceptance"}])
+        try:
+            group_id = BootstrapClient(config).execute("purchase.grouping", "create", [{"name": "F49 Stage acceptance"}])
+        except Exception as fault:
+            message = getattr(fault, "faultString", "")
+            print("FURNIBOX49_STAGE group_create_fault",
+                  {kind: kind in message for kind in ("AccessError", "ValidationError", "UserError",
+                                                      "not allowed", "required", "NotNullViolation", "Invalid field")},
+                  flush=True)
+            raise SystemExit(0)
         groups = client.read("purchase.grouping", [group_id], ["name"])
     if matches or not (groups and centers and categories):
         print("FURNIBOX49_STAGE", "existing=" + str(len(matches)),
