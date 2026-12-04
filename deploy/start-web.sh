@@ -28,8 +28,12 @@ try:
     product = client.search_read("product.product", [("default_code", "!=", False)],
                                  ["default_code"], limit=1)[0]["default_code"]
     category = client.search_read("product.category", [], ["complete_name"], limit=1)[0]["complete_name"]
-    group = client.search_read("purchase.grouping", [], ["name"], limit=1)[0]["name"]
-    center = client.search_read("mrp.workcenter", [], ["name"], limit=1)[0]["name"]
+    groups = client.search_read("purchase.grouping", [], ["name"], limit=1)
+    centers = client.search_read("mrp.workcenter", [], ["name"], limit=1)
+    group = groups[0]["name"] if groups else "F52 missing purchase group"
+    center = centers[0]["name"] if centers else "F52 missing workcenter"
+    print("FURNIBOX52_CONTROL", "purchase_group=" + str(bool(groups)),
+          "workcenter=" + str(bool(centers)), flush=True)
     route_names = {r["name"] for r in client.search_read("stock.route", [], ["name"])}
     book = Workbook()
     book.remove(book.active)
