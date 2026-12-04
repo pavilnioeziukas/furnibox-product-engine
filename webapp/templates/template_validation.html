@@ -10,13 +10,26 @@
   </form>
   {% if result %}
     <h2>{{ result.filename }}</h2>
-    <p role="status"><strong>{{ result.status }}</strong></p>
+    {% if not result.completed or result.issues %}
+    <div role="alert" style="border:1px solid #d6a1a1;border-left:4px solid #a61b1b;background:#fff2f2;color:#681717;padding:1rem;margin:1rem 0;border-radius:.375rem">
+      <strong>{{ "Importo patikra nepraėjo" if result.completed else "Importo patikra nebaigta" }}</strong>
+      <p style="margin:.375rem 0 0">
+        {% if result.completed %}
+          Rasta {{ result.issues|length }} klaidų. Pataisykite nurodytas eilutes ir įkelkite failą dar kartą.
+        {% else %}
+          {{ result.status }}
+        {% endif %}
+      </p>
+    </div>
+    {% else %}
+    <p role="status"><strong>Importo patikra sėkminga.</strong></p>
+    {% endif %}
     {% if result.completed %}
       <p>Kurtini produktai: {{ result.new_count }} · Esami produktų kodai: {{ result.existing_count }}</p>
     {% endif %}
     <p>Eilutės, kurias reikia taisyti: {{ result.issue_count }}</p>
     {% if result.issues %}
-    <h3>Problemos</h3>
+    <h3>Importo patikros klaidos</h3>
     <div style="overflow-x:auto">
     <table>
       <thead><tr><th>Lapas</th><th>Eilutė</th><th>Laukas</th><th>Produkto kodas</th><th>Ką pataisyti</th></tr></thead>
