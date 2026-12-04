@@ -26,6 +26,12 @@ try:
         print("FURNIBOX52_SMOKE incorrect_odoo_host", flush=True)
         raise SystemExit(0)
     client = OdooClient(config)
+    for model in ("product.template", "product.product"):
+        fields = client.execute(model, "fields_get", [], {"attributes": ["string", "type", "relation"], "context": {"lang": "en_US"}})
+        candidates = [(key, meta.get("string"), meta.get("type"), meta.get("relation"))
+                      for key, meta in fields.items()
+                      if "group" in str(key).lower() or "group" in str(meta.get("string")).lower()]
+        print("FURNIBOX52_FIELDS", model, candidates, flush=True)
     product = client.search_read("product.product", [("default_code", "!=", False)],
                                  ["default_code"], limit=1)
     if not product:
