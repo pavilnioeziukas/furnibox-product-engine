@@ -51,6 +51,7 @@ from purchase_price_adjustments_import import (
 from webapp.product_engine import ProductEngineSettings, load_actions
 from odoo_tools import OdooConfig, OdooConnectionError
 from webapp.template_odoo import compare_template
+from webapp.template_stage_import import apply as apply_stage_import, prepare as prepare_stage_import
 from webapp.template_validation import PRODUCTS, read_template, validate_rows
 from odoo_tools.bootstraps.sale_delivered_manual import (
     ACTION_NAME as DELIVERED_ACTION_NAME,
@@ -1063,6 +1064,70 @@ def validate_product_template():
         "boms": boms,
     }
     return render_template("template_validation.html", result=result)
+
+
+STAGE_IMPORT_LOCK = threading.Lock()
+
+
+def stable_stage_import_digest(plan):
+    return hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()
+
+
+@app.route("/stage-template-import", methods=["GET", "POST"])
+def stage_template_import():
+    if os.getenv("FURNIBOX_STAGE_IMPORT") != "1" or not auth_enabled():
+        abort(404)
+    if request.method == "GET":
+        return render_template("stage_template_import.html")
+
+    def get_stage_config():
+        try:
+            return _bootstrap_config("stage")
+        except ValueError:
+            return _bootstrap_config("production")  # The import module enforces the Stage hostname.
+
+    token = request.form.get("confirm")
+    if token:
+        expected = session.get("stage_template_token")
+        if not expected or not secrets.compare_digest(expected, token):
+            abort(400, "Importo patvirtinimas nebegalioja. Įkelkite failą iš naujo.")
+        source = UPLOAD_DIR / f"stage-import-{uuid.UUID(token).hex}.pending"
+        with STAGE_IMPORT_LOCK:
+            if not source.is_file():
+                abort(409, "Šis importas jau patvirtintas arba nebegalioja.")
+            session.pop("stage_template_token", None)
+            digest = session.pop("stage_template_plan", None)
+            try:
+                config = get_stage_config()
+                with source.open("rb") as stream:
+                    plan, issues = prepare_stage_import(config, stream)
+                if plan is not None and stable_stage_import_digest(plan) != digest:
+                    return render_template("stage_template_import.html", error="Stage duomenys pasikeitė. Peržiūrėkite importą iš naujo.")
+                result = apply_stage_import(config, plan) if plan is not None else None
+            except (OdooConnectionError, ValueError, KeyError, IndexError):
+                return render_template("stage_template_import.html", error="Nepavyko sutikrinti su Furnibox Stage.")
+            finally:
+                source.unlink(missing_ok=True)
+        return render_template("stage_template_import.html", result=result, issues=issues)
+
+    file = request.files.get("file")
+    if file is None or not file.filename or not file.filename.lower().endswith(".xlsx"):
+        abort(400, "Pasirinkite Excel .xlsx failą.")
+    try:
+        plan, issues = prepare_stage_import(get_stage_config(), file.stream)
+    except (OdooConnectionError, ValueError, KeyError, IndexError):
+        return render_template("stage_template_import.html", error="Nepavyko sutikrinti su Furnibox Stage.")
+    if plan is None:
+        return render_template("stage_template_import.html", issues=issues)
+    previous = session.get("stage_template_token")
+    if previous:
+        (UPLOAD_DIR / f"stage-import-{uuid.UUID(previous).hex}.pending").unlink(missing_ok=True)
+    token = uuid.uuid4().hex
+    file.stream.seek(0)
+    file.save(UPLOAD_DIR / f"stage-import-{token}.pending")
+    session["stage_template_token"] = token
+    session["stage_template_plan"] = stable_stage_import_digest(plan)
+    return render_template("stage_template_import.html", token=token, plan=plan)
 
 
 @app.get("/price-lists")
