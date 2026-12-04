@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Importas į Furnibox Stage{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Importas į „Furnibox Stage“</h1>
+  <form class="upload" method="post" enctype="multipart/form-data">
+    <label for="stage-file">Produktų ir BOM šablonas (.xlsx)</label>
+    <input id="stage-file" type="file" name="file" accept=".xlsx" required>
+    <button class="primary" type="submit">Peržiūrėti importą</button>
+  </form>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  {% if issues %}
+    <h2 role="alert">Importo patikra nepraėjo</h2>
+    <ul>{% for i in issues %}<li>{{ i.sheet }} · {{ i.row or '–' }} · {{ i.field }} · {{ i.code }} · {{ i.message }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if plan %}
+    <h2>Bus sukurta „Furnibox Stage“</h2>
+    <ul>
+      {% for p in plan.products %}<li>Produktas {{ p.default_code }} – {{ p.name }}</li>{% endfor %}
+      {% for code, bom in plan.boms.items() %}<li>BOM {{ code }} · {{ bom.components|length }} komponentų · {{ bom.operations|length }} operacijų</li>{% endfor %}
+    </ul>
+    <form method="post">
+      <input type="hidden" name="confirm" value="{{ token }}">
+      <button class="primary" type="submit">Patvirtinti importą į Stage</button>
+    </form>
+  {% endif %}
+  {% if result %}
+    {% if result.failed_step %}<p role="alert">Importas nutrūko etape „{{ result.failed_step }}“. Prieš kartodami sutikrinkite įrašus Stage.</p>
+    {% else %}<p role="status">Importas į Stage baigtas.</p>{% endif %}
+    <ul>
+      {% for id in result.products %}<li><a href="https://stageodoo.furnibox.lt/web#id={{ id }}&amp;model=product.template&amp;view_type=form">Produkto kortelė {{ id }}</a></li>{% endfor %}
+      {% for id in result.boms %}<li><a href="https://stageodoo.furnibox.lt/web#id={{ id }}&amp;model=mrp.bom&amp;view_type=form">BOM {{ id }}</a></li>{% endfor %}
+    </ul>
+  {% endif %}
+</section>
+{% endblock %}
