@@ -47,7 +47,7 @@ def _routes(value):
 def _purchase_groups(client, labels):
     if not any(map(_key, labels)):
         return {}, True
-    configured_field = os.getenv("FURNIBOX_PURCHASE_GROUP_FIELD", "").strip()
+    configured_field = os.getenv("FURNIBOX_PURCHASE_GROUP_FIELD", "purchase_grouping_id").strip()
     fields = client.execute(
         "product.template", "fields_get", [([configured_field] if configured_field else [])],
         {"attributes": ["string", "type", "relation", "selection"],
