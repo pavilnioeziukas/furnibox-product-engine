@@ -23,65 +23,54 @@ try:
     config = _bootstrap_config("production")
     require_stage(config)
     client = OdooClient(config)
-    codes = ["F49-STAGE-KIT-01", "F49-STAGE-SUB-01", "F49-STAGE-BUY-01"]
-    fixture_exists = bool(client.execute("product.product", "search", [[("default_code", "in", codes)]], {"context": {"active_test": False}}))
-    step = "controls"
-    group = client.search_read("purchase.grouping", [("code", "=", "F49STAGE")], ["name"], limit=1)[0]
-    category = client.search_read("product.category", [], ["complete_name"], limit=1)[0]
-    partner = next(row for row in client.search_read("res.partner", [("supplier_rank", ">", 0)], ["name"], limit=25)
-                   if len(client.search("res.partner", [("name", "=", row["name"])], limit=2)) == 1)
-    book = Workbook()
-    book.remove(book.active)
-    for name, headers in SCHEMA.items():
-        book.create_sheet(name).append(headers)
-    for code in codes:
-        buy = code == codes[2]
-        book["1. Produktai"].append((code, code, category["complete_name"], "Buy" if buy else None,
-                                   group["name"], partner["name"] if buy else None, 12.5 if buy else None, 5 if buy else None))
-    book["BOM"].append((codes[0], "KIT", 1, codes[2], 2))
-    book["BOM"].append((codes[1], "Subranga", 1, codes[2], 3, partner["name"]))
-    stream = BytesIO()
-    book.save(stream)
-    stream.seek(0)
-    step = "import"
-    if not fixture_exists:
-      with app.test_client() as browser:
+    kit, sub, buy = "F49-STAGE-KIT-01", "F49-STAGE-SUB-01", "F49-STAGE-BUY-01"
+    products = {p["default_code"]: p for p in client.search_read("product.product",
+        [("default_code", "in", [kit, sub, buy])], ["default_code", "product_tmpl_id", "route_ids"])}
+    sellers = client.search_read("product.supplierinfo", [
+        ("product_tmpl_id", "=", products[buy]["product_tmpl_id"][0]),
+        ("price", "=", 12.5), ("delay", "=", 5)], ["partner_id"])
+    seller = client.read("res.partner", [sellers[0]["partner_id"][0]], ["name"])[0]["name"]
+    routes = client.search("stock.route", [("name", "=", "Buy")])
+    def workbook(row):
+        book = Workbook()
+        book.remove(book.active)
+        for name, headers in SCHEMA.items():
+            book.create_sheet(name).append(headers)
+        book["BOM"].append(row)
+        stream = BytesIO()
+        book.save(stream)
+        stream.seek(0)
+        return stream
+    with app.test_client() as browser:
         with browser.session_transaction() as session:
             session["authenticated"] = True
-        preview = browser.post("/stage-template-import", data={"file": (stream, "stage.xlsx")})
-        with browser.session_transaction() as session:
-            token = session.get("stage_template_token")
-        if not token:
-            print("F49_MORE preview_failed", preview.status_code, flush=True)
-            raise SystemExit(0)
-        response = browser.post("/stage-template-import", data={"confirm": token})
-        replay = browser.post("/stage-template-import", data={"confirm": token})
-    else:
-        response = replay = None
-    step = "products"
-    products = client.search_read("product.product", [("default_code", "in", codes)],
-                                  ["default_code", "product_tmpl_id", "route_ids"])
-    by_code = {row["default_code"]: row for row in products}
-    step = "boms"
-    boms = client.search_read("mrp.bom", [("product_id", "in", [row["id"] for row in products])],
-                              ["type", "subcontractor_ids", "bom_line_ids"])
-    buy = by_code.get(codes[2])
-    step = "sellers"
-    sellers = client.search_read("product.supplierinfo", [
-        ("product_tmpl_id", "=", buy["product_tmpl_id"][0]),
-        ("partner_id", "=", partner["id"]), ("price", "=", 12.5), ("delay", "=", 5),
-    ], ["id"]) if buy else []
-    routes = client.search("stock.route", [("name", "=", "Buy")])
-    print("F49_MORE", "http=" + str(getattr(response, "status_code", None)), "replay=" + str(getattr(replay, "status_code", None)),
-          "products=" + str(len(products)),
-          "kit=" + str(any(b["type"] == "phantom" and len(b["bom_line_ids"]) == 1 for b in boms)),
-          "subcontract=" + str(any(b["type"] == "subcontract" and partner["id"] in b["subcontractor_ids"] and len(b["bom_line_ids"]) == 1 for b in boms)),
-          "buy_route=" + str(bool(buy and set(routes).intersection(buy["route_ids"]))),
-          "supplier=" + str(bool(sellers)), flush=True)
+        blocked = browser.post("/stage-template-import", data={
+            "file": (workbook((sub, "Subranga", 1, buy, 3, seller)), "sub.xlsx")})
+        blocked_ok = "Stage aplinkoje subrangos BOM nepalaikomas." in blocked.get_data(as_text=True)
+        existing = client.search("mrp.bom", [("product_id", "=", products[kit]["id"])])
+        confirmed = False
+        rejected = False
+        if not existing:
+            browser.post("/stage-template-import", data={
+                "file": (workbook((kit, "KIT", 1, buy, 2)), "kit.xlsx")})
+            with browser.session_transaction() as session:
+                token = session.get("stage_template_token")
+            if token:
+                result = browser.post("/stage-template-import", data={"confirm": token})
+                confirmed = "Importas į Stage baigtas." in result.get_data(as_text=True)
+                rejected = browser.post("/stage-template-import", data={"confirm": token}).status_code == 400
+    boms = client.search_read("mrp.bom", [("product_id", "in", [products[kit]["id"], products[sub]["id"]])],
+                              ["type", "bom_line_ids"])
+    kits = [b for b in boms if b["type"] == "phantom"]
+    lines = client.read("mrp.bom.line", [line for b in kits for line in b["bom_line_ids"]], ["product_id", "product_qty"]) if kits else []
+    print("F49_FINAL", "products=" + str(len(products)), "confirmed=" + str(confirmed),
+          "replay_rejected=" + str(rejected), "kits=" + str(len(kits)),
+          "kit_component=" + str(any(l["product_id"][0] == products[buy]["id"] and l["product_qty"] == 2 for l in lines)),
+          "sub_blocked=" + str(blocked_ok), "sub_bom_exists=" + str(any(b["type"] == "subcontract" for b in boms)),
+          "buy_route=" + str(bool(set(routes).intersection(products[buy]["route_ids"]))),
+          "supplier_terms=" + str(bool(sellers)), flush=True)
 except Exception as error:
-    msg = str(error)
-    print("F49_MORE", "step=" + locals().get("step", "initial"), "error=" + type(error).__name__,
-          {part: part in msg for part in ("supplier_rank", "partner_id", "subcontractor_ids", "AccessError", "Invalid field", "res.partner", "product.supplierinfo", "purchase.grouping")}, flush=True)
+    print("F49_FINAL error=" + type(error).__name__, flush=True)
 PY
 fi
 
