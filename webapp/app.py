@@ -2602,6 +2602,41 @@ register_bom_excel(app, actor_resolver=lambda: TOC_STORE.get_user(session["actor
                    if session.get("actor_id") else None, state_dir=STATE_DIR)
 
 
+
+@app.route("/kit-delivery-audit", methods=["GET", "POST"])
+def kit_delivery_audit():
+    from re import fullmatch
+    from types import SimpleNamespace
+    from xmlrpc.client import Error
+
+    from kit_delivery_audit import audit
+    from odoo_client import OdooClient
+
+    if not auth_enabled():
+        abort(404)
+    credentials = {
+        field: os.getenv(f"FURNIX_STAGE_ODOO_{key}", "").strip()
+        for field, key in (("db", "DB"), ("login", "LOGIN"), ("api_key", "API_KEY"))
+    }
+    configured = all(credentials.values())
+    order = request.form.get("order", "").strip().upper()
+    report = None
+    error = None
+    if not configured:
+        error = "Trūksta „Furnix Stage“ skaitymo prieigos konfigūracijos."
+    elif request.method == "POST":
+        if not fullmatch(r"S[0-9]{1,12}", order):
+            error = "Įveskite pardavimo užsakymo numerį, pvz. S00551."
+        else:
+            client = OdooClient(SimpleNamespace(url="https://stageodoo.furnix.lt", **credentials))
+            try:
+                report = json.dumps(audit(client, order), ensure_ascii=False, indent=2)
+            except (Error, OSError, ValueError):
+                error = "Patikros atlikti nepavyko. Patikrinkite „Furnix Stage“ prieigą ir duomenis."
+    return render_template("kit_delivery_audit.html", configured=configured,
+                           order=order, report=report, error=error)
+
+
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
