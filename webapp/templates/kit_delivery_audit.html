@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <h1>Kit BOM pristatymo patikra</h1>
+  <p>Skaitymo patikra „Furnix Stage“ aplinkoje pagal pardavimo užsakymo numerį.</p>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  <form method="post">
+    <label for="order">Pardavimo užsakymas</label>
+    <input id="order" name="order" value="{{ order }}" placeholder="S00551" pattern="[Ss][0-9]{1,12}" required>
+    <button type="submit"{% if not configured %} disabled{% endif %}>Patikrinti</button>
+  </form>
+  {% if report is not none %}<h2>Patikros rezultatas</h2><pre>{{ report }}</pre>{% endif %}
+</section>
+{% endblock %}
