@@ -42,6 +42,16 @@ def prepare_rows(client, source):
         code = _key(values[PARENT])
         if code in existing:
             add_issue(issues, BOMS, row, PARENT, code, "Gaminys jau turi BOM. Parinkite kitą gaminį.")
+    subcontract_rows = [(row, values) for row, values in boms if values["BOM tipas"] == "Subranga"]
+    if subcontract_rows:
+        fields = client.execute("mrp.bom", "fields_get", [["type", "subcontractor_ids"]],
+                                {"attributes": ["selection"]})
+        if "subcontractor_ids" not in fields or not any(
+            key == "subcontract" for key, _ in fields.get("type", {}).get("selection", [])
+        ):
+            for row, values in subcontract_rows:
+                add_issue(issues, BOMS, row, "BOM tipas", _key(values[PARENT]),
+                          "Stage aplinkoje subrangos BOM nepalaikomas.")
     if issues:
         return None, issues
 
