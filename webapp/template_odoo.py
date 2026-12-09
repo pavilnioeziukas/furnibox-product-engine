@@ -44,6 +44,16 @@ def _routes(value):
     return [part.strip() for part in _key(value).split("+") if part.strip()]
 
 
+def _route_records(client, labels):
+    labels = set(labels)
+    mto_name = "Replenish on Order (MTO)"
+    names = labels | {mto_name} if "MTO" in labels else labels
+    records = _records(client, "stock.route", "name", names, [])
+    if "MTO" in labels and not records.get("MTO"):
+        records["MTO"] = records.get(mto_name, [])
+    return records
+
+
 def _purchase_groups(client, labels):
     if not any(map(_key, labels)):
         return {}, True
@@ -92,8 +102,7 @@ def compare_rows(client, rows, issues):
     )
     categories = _records(client, "product.category", "complete_name",
                           [v["Kategorija"] for _, v in products], [])
-    routes = _records(client, "stock.route", "name",
-                      [r for _, v in products for r in _routes(v["Route"])], [])
+    routes = _route_records(client, [r for _, v in products for r in _routes(v["Route"])])
     partners = _records(client, "res.partner", "name", [
         *(v["Tiekėjas"] for _, v in products if "Buy" in _routes(v["Route"])),
         *(v["Subrangovas"] for _, v in boms if v["BOM tipas"] == "Subranga"),
