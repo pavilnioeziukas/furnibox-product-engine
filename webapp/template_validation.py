@@ -74,13 +74,25 @@ def read_template(source):
                 continue
             columns = {field: headers.index(field) for field in fields}
             seen_products = set()
+            bom_header = {}
             for row, values in enumerate(sheet_rows, 2):
                 fields_by_name = {
                     field: clean(values[index]) if index < len(values) else None
                     for field, index in columns.items()
                 }
                 if all(blank(value) for value in fields_by_name.values()):
+                    bom_header.clear()
                     continue
+                if name == BOMS:
+                    parent = fields_by_name[PARENT]
+                    if not blank(parent) and parent != bom_header.get(PARENT):
+                        bom_header = {field: fields_by_name[field] for field in
+                                      (PARENT, "BOM tipas", "BOM bazinis kiekis", "Subrangovas")}
+                        if blank(bom_header["BOM bazinis kiekis"]):
+                            bom_header["BOM bazinis kiekis"] = 1
+                    for field, value in bom_header.items():
+                        if blank(fields_by_name[field]):
+                            fields_by_name[field] = value
                 if name == PRODUCTS and not blank(fields_by_name[CODE]):
                     signature = tuple(None if blank(value) else value for value in fields_by_name.values())
                     if signature in seen_products:
