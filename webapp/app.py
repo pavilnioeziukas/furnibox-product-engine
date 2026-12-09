@@ -483,6 +483,13 @@ def product_engine_context() -> dict[str, Any]:
 
 @app.before_request
 def require_login():
+    if os.getenv("FURNIBOX_STAGE_IMPORT") == "1":
+        if request.endpoint not in {"login", "logout", "health", "static", "index", "stage_template_import"}:
+            abort(404)
+        if request.endpoint == "index":
+            return redirect(url_for("stage_template_import"))
+        if request.endpoint in {"login", "stage_template_import"} and not auth_enabled():
+            abort(503)
     if os.getenv("FURNIBOX_VALIDATION_PREVIEW") == "1":
         if request.endpoint not in {"login", "logout", "health", "static", "index", "validate_product_template"}:
             abort(404)
@@ -530,6 +537,8 @@ def login():
             expected,
         ):
             session["authenticated"] = True
+            if os.getenv("FURNIBOX_STAGE_IMPORT") == "1":
+                return redirect(url_for("stage_template_import"))
 
             return redirect(
                 request.args.get("next")
