@@ -21,7 +21,7 @@ try:
     client = OdooClient(cfg)
     seed = client.read("mrp.bom", [53917], ["create_date", "create_uid"])[0]
     boms = client.search_read("mrp.bom", [("id", ">=", 53917), ("create_uid", "=", seed["create_uid"][0]),
-        ("create_date", "=", seed["create_date"])], ["product_id", "type", "bom_line_ids", "operation_ids"])
+        ("product_tmpl_id", ">=", 25465), ("product_tmpl_id", "<=", 25658)], ["product_id", "type", "bom_line_ids", "operation_ids"])
     sample = next(b for b in boms if b["id"] == 53917)
     lines = client.read("mrp.bom.line", sample["bom_line_ids"], ["product_qty"])
     op_ids = [oid for b in boms for oid in b["operation_ids"]]
