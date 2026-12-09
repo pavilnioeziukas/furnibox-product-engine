@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 
 from odoo_tools import OdooClient
 from odoo_tools.bootstraps.sale_delivered_manual import BootstrapClient
-from webapp.template_odoo import _key, _purchase_groups, _records, _routes, compare_rows
+from webapp.template_odoo import _key, _purchase_groups, _records, _route_records, _routes, compare_rows
 from webapp.template_validation import (
     BOMS, CODE, COMPONENT, OPERATIONS, PARENT, PRODUCTS, add_issue, blank, number,
     read_template, validate_rows,
@@ -60,8 +60,7 @@ def prepare_rows(client, source):
         raise ValueError("Nepavyko sutikrinti Stage pirkimo grupių.")
     categories = _records(client, "product.category", "complete_name",
                           [v["Kategorija"] for _, v in products], [])
-    routes = _records(client, "stock.route", "name",
-                      [r for _, v in products for r in _routes(v["Route"])], [])
+    routes = _route_records(client, [r for _, v in products for r in _routes(v["Route"])])
     partners = _records(client, "res.partner", "name",
                        [v["Tiekėjas"] for _, v in products] + [v["Subrangovas"] for _, v in boms], [])
     centers = _records(client, "mrp.workcenter", "name", [v["Darbo centras"] for _, v in operations], [])
