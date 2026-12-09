@@ -73,13 +73,20 @@ def read_template(source):
                     add_issue(issues, name, 1, field, "", "Įrašykite šią antraštę vieną kartą.")
                 continue
             columns = {field: headers.index(field) for field in fields}
+            seen_products = set()
             for row, values in enumerate(sheet_rows, 2):
                 fields_by_name = {
                     field: clean(values[index]) if index < len(values) else None
                     for field, index in columns.items()
                 }
-                if not all(blank(value) for value in fields_by_name.values()):
-                    rows[name].append((row, fields_by_name))
+                if all(blank(value) for value in fields_by_name.values()):
+                    continue
+                if name == PRODUCTS and not blank(fields_by_name[CODE]):
+                    signature = tuple(None if blank(value) else value for value in fields_by_name.values())
+                    if signature in seen_products:
+                        continue
+                    seen_products.add(signature)
+                rows[name].append((row, fields_by_name))
     finally:
         workbook.close()
     return rows, issues
@@ -107,7 +114,7 @@ def validate_rows(rows, issues):
 
             if sheet == PRODUCTS:
                 if code and product_codes[code] > 1:
-                    issue(CODE, "Pašalinkite dublikatą arba įrašykite unikalų kodą.")
+                    issue(CODE, "Tas pats kodas turi skirtingus duomenis. Suvienodinkite duomenis arba įrašykite unikalų kodą.")
                 routes = str(values["Route"] or "").split("+")
                 if "Buy" in {route.strip() for route in routes}:
                     if blank(values["Tiekėjas"]):
