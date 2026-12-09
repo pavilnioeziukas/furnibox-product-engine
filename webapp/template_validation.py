@@ -23,7 +23,7 @@ SCHEMA = {
     OPERATIONS: (PARENT, "Eilė", "Operacija", "Darbo centras", "Trukmė (min.)"),
 }
 REQUIRED = {
-    PRODUCTS: (CODE, "Name", "Kategorija", "Purchase Group"),
+    PRODUCTS: (CODE, "Name", "Kategorija"),
     BOMS: (PARENT, "BOM tipas", COMPONENT),
     OPERATIONS: (PARENT, "Operacija", "Darbo centras"),
 }
@@ -113,9 +113,13 @@ def validate_rows(rows, issues):
                     if blank(values["Tiekėjas"]):
                         issue("Tiekėjas", "Nurodykite tiekėją maršrutui Buy.")
                     for field in ("Pirkimo kaina", "Pirkimo terminas (d.)"):
+                        if blank(values[field]):
+                            continue
                         amount = number(values[field])
                         if amount is None or amount < 0:
                             issue(field, "Įveskite skaičių, ne mažesnį už nulį.")
+                        elif field == "Pirkimo terminas (d.)" and amount != int(amount):
+                            issue(field, "Įveskite sveiką dienų skaičių.")
             elif sheet == BOMS:
                 bom_type = values["BOM tipas"]
                 if not blank(bom_type) and bom_type not in ("Gamyba", "KIT", "Subranga"):
