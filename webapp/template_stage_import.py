@@ -6,7 +6,7 @@ from odoo_tools import OdooClient
 from odoo_tools.bootstraps.sale_delivered_manual import BootstrapClient
 from webapp.template_odoo import _key, _purchase_groups, _records, _routes, compare_rows
 from webapp.template_validation import (
-    BOMS, CODE, COMPONENT, OPERATIONS, PARENT, PRODUCTS, add_issue, number,
+    BOMS, CODE, COMPONENT, OPERATIONS, PARENT, PRODUCTS, add_issue, blank, number,
     read_template, validate_rows,
 )
 
@@ -79,16 +79,18 @@ def prepare_rows(client, source):
         data = {
             "default_code": code, "name": values["Name"], "detailed_type": "product",
             "categ_id": record_id(categories, values["Kategorija"]),
-            "purchase_grouping_id": record_id(groups, values["Purchase Group"]),
         }
+        if not blank(values["Purchase Group"]):
+            data["purchase_grouping_id"] = record_id(groups, values["Purchase Group"])
         if route_names:
             data["route_ids"] = [[6, 0, [record_id(routes, route) for route in route_names]]]
         if "Buy" in route_names:
-            data["seller_ids"] = [[0, 0, {
-                "partner_id": record_id(partners, values["Tiekėjas"]),
-                "price": float(number(values["Pirkimo kaina"])),
-                "delay": int(number(values["Pirkimo terminas (d.)"])),
-            }]]
+            seller = {"partner_id": record_id(partners, values["Tiekėjas"])}
+            if not blank(values["Pirkimo kaina"]):
+                seller["price"] = float(number(values["Pirkimo kaina"]))
+            if not blank(values["Pirkimo terminas (d.)"]):
+                seller["delay"] = int(number(values["Pirkimo terminas (d.)"]))
+            data["seller_ids"] = [[0, 0, seller]]
         product_values.append(data)
 
     grouped = {}
@@ -115,12 +117,6 @@ def prepare_rows(client, source):
             "sequence": int(sequence), "time_mode": "manual",
             "time_cycle_manual": float(number(values["Trukmė (min.)"])),
         })
-    for row, values in products:
-        if "Buy" in _routes(values["Route"]):
-            delay = number(values["Pirkimo terminas (d.)"])
-            if delay != int(delay):
-                add_issue(issues, PRODUCTS, row, "Pirkimo terminas (d.)", _key(values[CODE]),
-                          "Įveskite sveiką dienų skaičių.")
     if issues:
         return None, issues
     return {"products": product_values, "boms": grouped, "variants": dict(variants)}, []
