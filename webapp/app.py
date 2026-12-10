@@ -1095,6 +1095,10 @@ def stage_template_import():
         except ValueError:
             return _bootstrap_config("production")  # The import module enforces the Stage hostname.
 
+    def prepare_priced_import(config, stream):
+        return prepare_stage_import(config, stream, rules_path=SO_PRICING_CONFIG_PATH,
+                                    shared=SETTINGS.shared_data_dir)
+
     token = request.form.get("confirm")
     if token:
         expected = session.get("stage_template_token")
@@ -1109,11 +1113,15 @@ def stage_template_import():
             try:
                 config = get_stage_config()
                 with source.open("rb") as stream:
-                    plan, issues = prepare_stage_import(config, stream)
+                    plan, issues = prepare_priced_import(config, stream)
                 if plan is not None and stable_stage_import_digest(plan) != digest:
                     return render_template("stage_template_import.html", error="Stage duomenys pasikeitė. Peržiūrėkite importą iš naujo.")
+                if plan is not None and any(row["issues"] for row in plan["prices"]):
+                    return render_template("stage_template_import.html", plan=plan)
                 result = apply_stage_import(config, plan) if plan is not None else None
-            except (OdooConnectionError, ValueError, KeyError, IndexError):
+                if result is not None:
+                    result["prices"] = plan["prices"]
+            except (OdooConnectionError, ValueError, KeyError, IndexError, OSError):
                 return render_template("stage_template_import.html", error="Nepavyko sutikrinti su Furnibox Stage.")
             finally:
                 source.unlink(missing_ok=True)
@@ -1123,8 +1131,8 @@ def stage_template_import():
     if file is None or not file.filename or not file.filename.lower().endswith(".xlsx"):
         abort(400, "Pasirinkite Excel .xlsx failą.")
     try:
-        plan, issues = prepare_stage_import(get_stage_config(), file.stream)
-    except (OdooConnectionError, ValueError, KeyError, IndexError):
+        plan, issues = prepare_priced_import(get_stage_config(), file.stream)
+    except (OdooConnectionError, ValueError, KeyError, IndexError, OSError):
         return render_template("stage_template_import.html", error="Nepavyko sutikrinti su Furnibox Stage.")
     if plan is None:
         return render_template("stage_template_import.html", issues=issues)

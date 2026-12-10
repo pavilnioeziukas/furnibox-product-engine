@@ -19,10 +19,12 @@
       {% for p in plan.products %}<li>Produktas {{ p.default_code }} – {{ p.name }}</li>{% endfor %}
       {% for code, bom in plan.boms.items() %}<li>BOM {{ code }} · {{ bom.components|length }} komponentų · {{ bom.operations|length }} operacijų</li>{% endfor %}
     </ul>
+    {% if token and not plan.prices|selectattr("issues")|list %}
     <form method="post">
       <input type="hidden" name="confirm" value="{{ token }}">
       <button class="primary" type="submit">Patvirtinti importą į Stage</button>
     </form>
+    {% endif %}
   {% endif %}
   {% if result %}
     {% if result.failed_step %}<p role="alert">Importas nutrūko etape „{{ result.failed_step }}“. Prieš kartodami sutikrinkite įrašus Stage.</p>
@@ -31,6 +33,15 @@
       {% for id in result.products %}<li><a href="https://stageodoo.furnibox.lt/web#id={{ id }}&amp;model=product.template&amp;view_type=form">Produkto kortelė {{ id }}</a></li>{% endfor %}
       {% for id in result.boms %}<li><a href="https://stageodoo.furnibox.lt/web#id={{ id }}&amp;model=mrp.bom&amp;view_type=form">BOM {{ id }}</a></li>{% endfor %}
     </ul>
+  {% endif %}
+  {% set pricing = plan.prices if plan else (result.prices if result else []) %}
+  {% if pricing %}
+    <h2>Kainos pagal „Product Engine“</h2>
+    <table><thead><tr><th>Kodas</th><th>Pirkimo pagrindas, €</th><th>„Reform“, €</th><th>Patikra</th></tr></thead>
+    <tbody>{% for row in pricing %}
+    <tr><td>{{ row.sku }}</td><td>{{ '%.4f'|format(row.purchase) if row.purchase is not none else '–' }}</td>
+    <td>{{ '%.4f'|format(row.reform) if row.reform is not none else '–' }}</td><td>{{ row.issues }}</td></tr>
+    {% endfor %}</tbody></table>
   {% endif %}
 </section>
 {% endblock %}

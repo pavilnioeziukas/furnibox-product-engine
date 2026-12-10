@@ -22,9 +22,17 @@ def require_stage(config):
         raise ValueError("Importui reikalinga Furnibox Stage aplinka.")
 
 
-def prepare(config, source):
+def prepare(config, source, *, rules_path=None, shared=None):
+    if rules_path is None:
+        require_stage(config)
+        return prepare_rows(OdooClient(config), source)
+    from webapp.template_stage_pricing_sources import preview_prices
     require_stage(config)
-    return prepare_rows(OdooClient(config), source)
+    client = OdooClient(config)
+    plan, issues = prepare_rows(client, source)
+    if plan is not None:
+        plan["prices"] = preview_prices(client, plan, rules_path, shared)
+    return plan, issues
 
 
 def prepare_rows(client, source):
