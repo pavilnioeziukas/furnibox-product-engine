@@ -336,6 +336,12 @@ BUILTIN_ACTIONS: dict[str, dict[str, Any]] = {
             "{output_dir}",
         ],
     },
+    "reform_production_evidence": {
+        "title": "Reform – nuskaityti produkcijos ir PLM duomenis",
+        "description": "Tik skaitymas: aktyvios ir archyvuotos kortelės, Reform tiekėjo kodai, BOM prioritetai, komponentai, operacijos ir esamos ECO revizijos. Kortelių ir ECO nekuria.",
+        "script": "run_reform_production_evidence.py",
+        "requires_upload": False,
+    },
     "odoo_snapshot": {
         "title": "Nuskaityti Odoo duomenis",
         "description": (
