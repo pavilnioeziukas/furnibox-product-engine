@@ -13,6 +13,7 @@ from openpyxl.utils.exceptions import InvalidFileException
 PRODUCTS = "1. Produktai"
 BOMS = "BOM"
 OPERATIONS = "Operacijos"
+NUMBERED_SHEETS = {BOMS: "2. BOM", OPERATIONS: "3. Operacijos"}
 CODE = "Internal Reference"
 PARENT = "Gaminio Internal Reference"
 COMPONENT = "Komponento Internal Reference"
@@ -62,15 +63,20 @@ def read_template(source):
 
     try:
         for name, fields in SCHEMA.items():
-            if name not in workbook:
-                add_issue(issues, name, None, "Lapas", "", "Pridėkite šį šablono lapą.")
+            numbered = NUMBERED_SHEETS.get(name, name)
+            candidates = [title for title in dict.fromkeys((numbered, name)) if title in workbook]
+            if len(candidates) != 1:
+                message = ("Palikite tik vieną šio tipo lapą." if candidates
+                           else "Pridėkite šį šablono lapą.")
+                add_issue(issues, numbered, None, "Lapas", "", message)
                 continue
-            sheet_rows = workbook[name].iter_rows(values_only=True)
+            actual_name = candidates[0]
+            sheet_rows = workbook[actual_name].iter_rows(values_only=True)
             headers = tuple(map(clean, next(sheet_rows, ())))
             ambiguous = [field for field in fields if headers.count(field) != 1]
             if ambiguous:
                 for field in ambiguous:
-                    add_issue(issues, name, 1, field, "", "Įrašykite šią antraštę vieną kartą.")
+                    add_issue(issues, actual_name, 1, field, "", "Įrašykite šią antraštę vieną kartą.")
                 continue
             columns = {field: headers.index(field) for field in fields}
             seen_products = set()
