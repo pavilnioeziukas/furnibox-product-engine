@@ -92,7 +92,7 @@ def plan_submission(client, reference_rows, report):
             status = "excluded"
         elif not matches:
             status, reason = "review", "New card: select approved Production family template and supply settings"
-            if code in templates_by_code and (cards.get(code) or {}).get("name"):
+            if code in templates_by_code and ((cards.get(code) or {}).get("name") or rules.get("names", {}).get(code)):
                 status, reason = "create", None
         elif len(matches) != 1 or not matches[0]["active"]:
             status, reason = "review", "Archived or ambiguous exact internal reference"
@@ -105,6 +105,7 @@ def plan_submission(client, reference_rows, report):
             for vendor in settings["suppliers"]:
                 if vendor.get("supplier_code") == "{sku}":
                     vendor["supplier_code"] = code
+            settings["name"] = (cards.get(code) or {}).get("name") or rules.get("names", {}).get(code)
             entry["stage_settings"] = settings
             entry["profile_source"] = rules["source"]
             if code in rules["reordering"]:
