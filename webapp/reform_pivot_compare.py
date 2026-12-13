@@ -362,6 +362,26 @@ def save_stage_plan(result_id, digest, reference_rows, report):
                      (result_id, digest, now(), pack(plan)))
 
 
+@reform.post('/pivot-compare/results/<result_id>/furnibox-stage-plan/refresh')
+def refresh_furnibox_stage_plan(result_id):
+    if not admin():
+        abort(403)
+    with db() as conn:
+        schema(conn)
+        item = conn.execute('SELECT * FROM pivot_comparisons WHERE id=?', (result_id,)).fetchone()
+        confirmed = conn.execute(
+            'SELECT * FROM pivot_confirmations WHERE result_id=?', (result_id,)
+        ).fetchone()
+        if not item or not confirmed:
+            abort(404)
+        if request.form.get('package_digest') != confirmed['package_digest']:
+            abort(409, 'Refresh the submission before recalculating the plan.')
+        ref = reference(conn, item['reference_id'])
+        reference_rows, report = unpack(ref['payload']), unpack(confirmed['payload'])
+    save_stage_plan(result_id, confirmed['package_digest'], reference_rows, report)
+    return redirect(url_for('reform.furnibox_stage_plan', result_id=result_id))
+
+
 @reform.get('/pivot-compare/results/<result_id>/furnibox-stage-plan')
 def furnibox_stage_plan(result_id):
     if not admin():
