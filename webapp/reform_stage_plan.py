@@ -166,7 +166,7 @@ def plan_submission(client, reference_rows, report):
                     len(x["production_lines"]) > 1 or
                     any(l["operation_id"] for l in x["production_lines"]) or
                     (x["new"] is not None and
-                     (len(products[x["material"]]) != 1 or not products[x["material"]][0]["active"]))
+                     x["material"] not in ready_products)
                     for x in delta
                 )
                 row.update(production_bom=target, delta=delta,
