@@ -1,13 +1,30 @@
 """Read-only Odoo reconciliation for confirmed Reform submissions."""
 from collections import defaultdict
+from copy import deepcopy
+import json
+from pathlib import Path
 from decimal import Decimal
 from urllib.parse import urlsplit
 
 EXCLUDED = {"EUB-P-ACC02-MIS012": "Archived in Production; excluded by Furnibox"}
 CONTEXT = {"active_test": False}
+PROFILE_PATH = Path(__file__).resolve().parents[1] / "manifest" / "reform_approved_stage_profiles.json"
+
+
+def approved_profiles():
+    return json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
+
+
+def change_signature(lines):
+    return sorted((line["material"], line["status"], Decimal(line["new"] or "0"))
+                  for line in lines)
 
 
 def plan_submission(client, reference_rows, report):
+    rules = approved_profiles()
+    templates_by_code = {code: group["settings"] for group in rules["product_templates"]
+                         for code in group["codes"]}
+    pack_codes = set(rules["prepack"]["codes"])
     changes = defaultdict(list)
     for line in report["changes"]:
         changes[line["sku"]].append(line)
@@ -29,6 +46,15 @@ def plan_submission(client, reference_rows, report):
         parts = code.split("-", 2)
         if len(parts) == 3 and parts[0] == "FPACK" and parts[1] in ("EU", "US"):
             derived[code] = f"APACK-{parts[1]}-C-{parts[2]}-A"
+    # Reuse only the APACK deltas that were validated with their HRD-A dependencies.
+    # A different FPACK delta needs a fresh review of its downstream allocation.
+    inherited = {}
+    for parent, child in derived.items():
+        approved = rules["apack"].get(child)
+        if approved and change_signature(changes[parent]) == sorted(
+            (code, action, Decimal(quantity)) for code, action, quantity in approved
+        ):
+            inherited[child] = parent
     codes = set(cards) | set(changes) | set(derived.values())
     codes.update(item for components in desired.values() for item in components)
     products = defaultdict(list)
@@ -58,6 +84,7 @@ def plan_submission(client, reference_rows, report):
         components[row["bom_id"][0]][code].append(row)
 
     product_plan = []
+    ready_products = set()
     for code in sorted(codes):
         matches = products[code]
         reason = EXCLUDED.get(code)
@@ -65,24 +92,54 @@ def plan_submission(client, reference_rows, report):
             status = "excluded"
         elif not matches:
             status, reason = "review", "New card: select approved Production family template and supply settings"
+            if code in templates_by_code and (cards.get(code) or {}).get("name"):
+                status, reason = "create", None
         elif len(matches) != 1 or not matches[0]["active"]:
             status, reason = "review", "Archived or ambiguous exact internal reference"
         else:
             status = "existing"
-        product_plan.append(dict(sku=code, status=status, reason=reason,
-                                 source=cards.get(code), production=matches))
+        entry = dict(sku=code, status=status, reason=reason, source=cards.get(code),
+                     production=matches)
+        if code in templates_by_code and status in ("create", "review") and not matches:
+            settings = deepcopy(templates_by_code[code])
+            for vendor in settings["suppliers"]:
+                if vendor.get("supplier_code") == "{sku}":
+                    vendor["supplier_code"] = code
+            entry["stage_settings"] = settings
+            entry["profile_source"] = rules["source"]
+            if code in rules["reordering"]:
+                entry["reordering"] = rules["reordering"][code]
+        if status in ("create", "existing"):
+            ready_products.add(code)
+        product_plan.append(entry)
 
     bom_plan = []
-    for code, items in sorted(changes.items()):
-        row = dict(sku=code, changes=items, target_components=desired[code])
+    all_changes = {**changes, **{child: changes[parent] for child, parent in inherited.items()}}
+    for code, items in sorted(all_changes.items()):
+        row = dict(sku=code, changes=items, target_components=desired.get(code))
+        if code in inherited:
+            row["source_fpack"] = inherited[code]
+            row["profile_source"] = rules["source"]
         options = products[code]
         if code in EXCLUDED:
             row.update(status="excluded", reason=EXCLUDED[code])
         elif not options:
-            complete = bool(desired[code]) and code not in previous
+            complete = bool(desired.get(code)) and code not in previous and code not in inherited
             row.update(status="new_bom_review" if complete else "review",
                        reason="Confirm card template, BOM type, operations and supply" if complete
                        else "Production card missing; validate full BOM and product identity")
+            target = desired.get(code, {})
+            if complete and code in pack_codes:
+                row["stage_bom_type"] = rules["prepack"]["type"]
+                row["stage_operations"] = [rules["prepack"]["operation"]]
+            elif complete and code.startswith("USB-C-") and any(k in pack_codes for k in target):
+                row["stage_bom_type"] = "phantom"
+                row["stage_operations"] = []
+            if row.get("stage_bom_type"):
+                missing = sorted(({code} | set(target)) - ready_products)
+                row["missing_dependencies"] = missing
+                if not missing:
+                    row.update(status="create_bom", reason=None)
         elif len(options) != 1 or not options[0]["active"]:
             row.update(status="review", reason="Archived or ambiguous Production product")
         else:
@@ -116,7 +173,7 @@ def plan_submission(client, reference_rows, report):
                 if unsafe:
                     row["reason"] = "Resolve component identity, duplicate BOM lines or operation assignments"
         bom_plan.append(row)
-        if code in derived and row["status"] != "excluded":
+        if code in derived and derived[code] not in inherited and row["status"] != "excluded":
             bom_plan.append(dict(sku=derived[code], source_fpack=code, status="review",
                                  reason="Validate APACK transformation, linked Kit and HRD-A before Stage"))
     return dict(products=product_plan, boms=bom_plan, destination="stageodoo.furnibox.lt")
