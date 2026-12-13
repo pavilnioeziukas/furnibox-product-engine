@@ -16,7 +16,7 @@ def plan_submission(client, reference_rows, report):
     for r in reference_rows:
         if r["sku"] in changes:
             previous[r["sku"]][r["material"]] = r["quantity"]
-    desired = {code: previous[code].copy() for code in changes}
+    desired = {code: previous.get(code, {}).copy() for code in changes}
     for code, lines in changes.items():
         for r in lines:
             if r["new"] is None:
