@@ -353,4 +353,12 @@ def read_production_plan(reference_rows, report):
         plan.update(stage_checked=False, stage_reason="Stage read-only connection is not configured")
         return plan
     stage = replace(settings, url="https://stageodoo.furnibox.lt", **stage_values)
-    return reconcile_stage(OdooClient(stage), plan)
+    # Keep the Production result visible if Stage is temporarily unavailable.
+    try:
+        return reconcile_stage(OdooClient(stage), deepcopy(plan))
+    except (OSError, ValueError, RuntimeError) as error:
+        from logging import getLogger
+
+        getLogger(__name__).warning("Stage reconciliation unavailable (%s)", type(error).__name__)
+        plan.update(stage_checked=False, stage_reason="Stage reconciliation could not be completed")
+        return plan
