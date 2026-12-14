@@ -1,0 +1,1426 @@
+{
+  "source": "Poul 2026-11-06; verified Stage and Production release",
+  "product_templates": [
+    {
+      "settings": {
+        "category": "All / LED HARDWARE",
+        "purchase": true,
+        "purchase_uom": "Units",
+        "routes": [
+          "Furnibox: Deliver in 2 steps (pick + ship) - MTS (yellow)",
+          "Buy"
+        ],
+        "sale": true,
+        "suppliers": [
+          {
+            "delay": 1,
+            "min_qty": 0,
+            "sequence": 1,
+            "supplier_code": "{sku}",
+            "vendor": "Reform Supply & Logistics, UAB"
+          }
+        ],
+        "type": "product",
+        "uom": "Units"
+      },
+      "codes": [
+        "1632305B/0381",
+        "1632305B/0457",
+        "1632305B/0533",
+        "1632305B/0610",
+        "1632305B/0762",
+        "1632305B/0914",
+        "1632332B/0381",
+        "1632332B/0457",
+        "1632332B/0533",
+        "1632332B/0610",
+        "1632332B/0762",
+        "1632332B/0914",
+        "1632405B/0381",
+        "1632405B/0457",
+        "1632405B/0533",
+        "1632405B/0610",
+        "1632405B/0762",
+        "1632405B/0914",
+        "1632432B/0381",
+        "1632432B/0457",
+        "1632432B/0533",
+        "1632432B/0610",
+        "1632432B/0762",
+        "1632432B/0914"
+      ]
+    },
+    {
+      "settings": {
+        "category": "All / CABINET PART",
+        "purchase": true,
+        "purchase_uom": "Units",
+        "routes": [
+          "Replenish on Order (MTO)"
+        ],
+        "sale": true,
+        "suppliers": [
+          {
+            "delay": 1,
+            "min_qty": 0,
+            "sequence": 1,
+            "supplier_code": false,
+            "vendor": "FURNIX, UAB"
+          }
+        ],
+        "type": "product",
+        "uom": "Units"
+      },
+      "codes": [
+        "EU-CRWSIDE-SREW-1000x366-BB",
+        "EU-CRWSIDE-SREW-1000x366-NO",
+        "EU-CRWSIDE-SREW-1000x366-WW",
+        "EU-CRWSIDE-SREW-400x366-BB",
+        "EU-CRWSIDE-SREW-400x366-NO",
+        "EU-CRWSIDE-SREW-400x366-WW",
+        "EU-CRWSIDE-SREW-600x366-BB",
+        "EU-CRWSIDE-SREW-600x366-NO",
+        "EU-CRWSIDE-SREW-600x366-WW",
+        "EU-CRWSIDE-SREW-800x366-BB",
+        "EU-CRWSIDE-SREW-800x366-NO",
+        "EU-CRWSIDE-SREW-800x366-WW",
+        "EU-CUTBACK-SREW-787x779-BB",
+        "EU-CUTBACK-SREW-787x779-NO",
+        "EU-CUTBACK-SREW-787x779-WW",
+        "EU-FILLER-SREW-1000x75-BB",
+        "EU-FILLER-SREW-1000x75-NO",
+        "EU-FILLER-SREW-1000x75-WW",
+        "EU-FILLER-SREW-400x75-BB",
+        "EU-FILLER-SREW-400x75-NO",
+        "EU-FILLER-SREW-400x75-WW",
+        "EU-FILLER-SREW-600x75-BB",
+        "EU-FILLER-SREW-600x75-NO",
+        "EU-FILLER-SREW-600x75-WW",
+        "EU-FILLER-SREW-800x75-BB",
+        "EU-FILLER-SREW-800x75-NO",
+        "EU-FILLER-SREW-800x75-WW",
+        "EU-MIDSTIFF-SREW-363x75-BB",
+        "EU-MIDSTIFF-SREW-363x75-NO",
+        "EU-MIDSTIFF-SREW-363x75-WW",
+        "EU-MIDSTIFF-SREW-563x75-BB",
+        "EU-MIDSTIFF-SREW-563x75-NO",
+        "EU-MIDSTIFF-SREW-563x75-WW",
+        "EU-MIDSTIFF-SREW-763x75-BB",
+        "EU-MIDSTIFF-SREW-763x75-NO",
+        "EU-MIDSTIFF-SREW-763x75-WW",
+        "EU-MIDSTIFF-SREW-963x75-BB",
+        "EU-MIDSTIFF-SREW-963x75-NO",
+        "EU-MIDSTIFF-SREW-963x75-WW",
+        "US-CUTBACK-SREW-1003x944-BB",
+        "US-CUTBACK-SREW-1003x944-NO",
+        "US-CUTBACK-SREW-1003x944-WW",
+        "US-FILLER-SREW-1016x75-BB",
+        "US-FILLER-SREW-1016x75-NO",
+        "US-FILLER-SREW-1016x75-WW",
+        "US-FILLER-SREW-508x75-BB",
+        "US-FILLER-SREW-508x75-NO",
+        "US-FILLER-SREW-508x75-WW",
+        "US-FILLER-SREW-762x75-BB",
+        "US-FILLER-SREW-762x75-NO",
+        "US-FILLER-SREW-762x75-WW",
+        "US-MIDSTIFF-SREW-471x75-BB",
+        "US-MIDSTIFF-SREW-471x75-NO",
+        "US-MIDSTIFF-SREW-471x75-WW",
+        "US-MIDSTIFF-SREW-725x75-BB",
+        "US-MIDSTIFF-SREW-725x75-NO",
+        "US-MIDSTIFF-SREW-725x75-WW",
+        "US-MIDSTIFF-SREW-979x75-BB",
+        "US-MIDSTIFF-SREW-979x75-NO",
+        "US-MIDSTIFF-SREW-979x75-WW"
+      ]
+    },
+    {
+      "settings": {
+        "category": "All / PAPER PRINT",
+        "purchase": true,
+        "purchase_uom": "Units",
+        "routes": [
+          "Furnibox: Deliver in 2 steps (pick + ship) - MTS (yellow)",
+          "Buy"
+        ],
+        "sale": true,
+        "suppliers": [
+          {
+            "delay": 0,
+            "min_qty": 1,
+            "sequence": 1,
+            "supplier_code": false,
+            "vendor": "Bendra Lietuvos ir Danijos įmonė UAB \"BALTIJOS KOPIJA\""
+          }
+        ],
+        "type": "product",
+        "uom": "Units"
+      },
+      "codes": [
+        "UNI-D-CAB99-DOC100"
+      ]
+    },
+    {
+      "settings": {
+        "category": "All / Components / Shelf Alu Profile",
+        "purchase": true,
+        "purchase_uom": "Units",
+        "routes": [
+          "Buy"
+        ],
+        "sale": true,
+        "suppliers": [
+          {
+            "delay": 14,
+            "min_qty": 0,
+            "sequence": 1,
+            "supplier_code": false,
+            "vendor": "FURNIX, UAB"
+          }
+        ],
+        "type": "product",
+        "uom": "Units"
+      },
+      "codes": [
+        "US-PROSLEEVE-D15",
+        "US-PROSLEEVE-D24"
+      ]
+    },
+    {
+      "settings": {
+        "category": "All / SHELF PART",
+        "purchase": true,
+        "purchase_uom": "Units",
+        "routes": [
+          "Replenish on Order (MTO)"
+        ],
+        "sale": true,
+        "suppliers": [
+          {
+            "delay": 1,
+            "min_qty": 0,
+            "sequence": 1,
+            "supplier_code": false,
+            "vendor": "FURNIX, UAB"
+          }
+        ],
+        "type": "product",
+        "uom": "Units"
+      },
+      "codes": [
+        "US-SREW-SHELF-LED-344x339-BB",
+        "US-SREW-SHELF-LED-344x339-NO",
+        "US-SREW-SHELF-LED-344x339-WW",
+        "US-SREW-SHELF-LED-344x574-BB",
+        "US-SREW-SHELF-LED-344x574-NO",
+        "US-SREW-SHELF-LED-344x574-WW",
+        "US-SREW-SHELF-LED-420x339-BB",
+        "US-SREW-SHELF-LED-420x339-NO",
+        "US-SREW-SHELF-LED-420x339-WW",
+        "US-SREW-SHELF-LED-420x574-BB",
+        "US-SREW-SHELF-LED-420x574-NO",
+        "US-SREW-SHELF-LED-420x574-WW",
+        "US-SREW-SHELF-LED-496x339-BB",
+        "US-SREW-SHELF-LED-496x339-NO",
+        "US-SREW-SHELF-LED-496x339-WW",
+        "US-SREW-SHELF-LED-496x574-BB",
+        "US-SREW-SHELF-LED-496x574-NO",
+        "US-SREW-SHELF-LED-496x574-WW",
+        "US-SREW-SHELF-LED-573x339-BB",
+        "US-SREW-SHELF-LED-573x339-NO",
+        "US-SREW-SHELF-LED-573x339-WW",
+        "US-SREW-SHELF-LED-573x574-BB",
+        "US-SREW-SHELF-LED-573x574-NO",
+        "US-SREW-SHELF-LED-573x574-WW",
+        "US-SREW-SHELF-LED-725x339-BB",
+        "US-SREW-SHELF-LED-725x339-NO",
+        "US-SREW-SHELF-LED-725x339-WW",
+        "US-SREW-SHELF-LED-725x574-BB",
+        "US-SREW-SHELF-LED-725x574-NO",
+        "US-SREW-SHELF-LED-725x574-WW",
+        "US-SREW-SHELF-LED-877x339-BB",
+        "US-SREW-SHELF-LED-877x339-NO",
+        "US-SREW-SHELF-LED-877x339-WW",
+        "US-SREW-SHELF-LED-877x574-BB",
+        "US-SREW-SHELF-LED-877x574-NO",
+        "US-SREW-SHELF-LED-877x574-WW",
+        "US-SREW-SHELF-LEDROD-573x339-BB",
+        "US-SREW-SHELF-LEDROD-573x339-NO",
+        "US-SREW-SHELF-LEDROD-573x339-WW",
+        "US-SREW-SHELF-LEDROD-725x339-BB",
+        "US-SREW-SHELF-LEDROD-725x339-NO",
+        "US-SREW-SHELF-LEDROD-725x339-WW",
+        "US-SREW-SHELF-LEDROD-877x339-BB",
+        "US-SREW-SHELF-LEDROD-877x339-NO",
+        "US-SREW-SHELF-LEDROD-877x339-WW",
+        "US-SREW-SHELF-ROD-573x339-BB",
+        "US-SREW-SHELF-ROD-573x339-NO",
+        "US-SREW-SHELF-ROD-573x339-WW",
+        "US-SREW-SHELF-ROD-725x339-BB",
+        "US-SREW-SHELF-ROD-725x339-NO",
+        "US-SREW-SHELF-ROD-725x339-WW",
+        "US-SREW-SHELF-ROD-877x339-BB",
+        "US-SREW-SHELF-ROD-877x339-NO",
+        "US-SREW-SHELF-ROD-877x339-WW"
+      ]
+    },
+    {
+      "settings": {
+        "category": "All / CABINET SHELF",
+        "purchase": true,
+        "purchase_uom": "Units",
+        "routes": [
+          "Replenish on Order (MTO)",
+          "Manufacture"
+        ],
+        "sale": true,
+        "suppliers": [],
+        "type": "product",
+        "uom": "Units"
+      },
+      "codes": [
+        "USB-C-CAB01-SLF303",
+        "USB-C-CAB01-SLF304",
+        "USB-C-CAB01-SLF305",
+        "USB-C-CAB01-SLF801",
+        "USB-C-CAB01-SLF802",
+        "USB-C-CAB01-SLF803",
+        "USB-C-CAB01-SLF804",
+        "USB-C-CAB01-SLF805",
+        "USB-C-CAB01-SLF810",
+        "USB-C-CAB01-SLF811",
+        "USB-C-CAB01-SLF812",
+        "USB-C-CAB01-SLF813",
+        "USB-C-CAB01-SLF814",
+        "USB-C-CAB01-SLF822",
+        "USB-C-CAB01-SLF823",
+        "USB-C-CAB01-SLF824",
+        "USB-C-CAB01-SLF825",
+        "USB-C-CAB01-SLF826",
+        "USB-C-CAB02-SLF303",
+        "USB-C-CAB02-SLF304",
+        "USB-C-CAB02-SLF305",
+        "USB-C-CAB02-SLF801",
+        "USB-C-CAB02-SLF802",
+        "USB-C-CAB02-SLF803",
+        "USB-C-CAB02-SLF804",
+        "USB-C-CAB02-SLF805",
+        "USB-C-CAB02-SLF810",
+        "USB-C-CAB02-SLF811",
+        "USB-C-CAB02-SLF812",
+        "USB-C-CAB02-SLF813",
+        "USB-C-CAB02-SLF814",
+        "USB-C-CAB02-SLF822",
+        "USB-C-CAB02-SLF823",
+        "USB-C-CAB02-SLF824",
+        "USB-C-CAB02-SLF825",
+        "USB-C-CAB02-SLF826",
+        "USB-C-CAB03-SLF303",
+        "USB-C-CAB03-SLF304",
+        "USB-C-CAB03-SLF305",
+        "USB-C-CAB03-SLF801",
+        "USB-C-CAB03-SLF802",
+        "USB-C-CAB03-SLF803",
+        "USB-C-CAB03-SLF804",
+        "USB-C-CAB03-SLF805",
+        "USB-C-CAB03-SLF810",
+        "USB-C-CAB03-SLF811",
+        "USB-C-CAB03-SLF812",
+        "USB-C-CAB03-SLF813",
+        "USB-C-CAB03-SLF814",
+        "USB-C-CAB03-SLF822",
+        "USB-C-CAB03-SLF823",
+        "USB-C-CAB03-SLF824",
+        "USB-C-CAB03-SLF825",
+        "USB-C-CAB03-SLF826",
+        "USB-C-CAB03-SLF901",
+        "USB-C-CAB03-SLF902",
+        "USB-C-CAB03-SLF903",
+        "USB-C-CAB03-SLF904",
+        "USB-C-CAB03-SLF905",
+        "USB-C-CAB03-SLF910",
+        "USB-C-CAB03-SLF911",
+        "USB-C-CAB03-SLF912",
+        "USB-C-CAB03-SLF913",
+        "USB-C-CAB03-SLF914",
+        "USB-C-CAB03-SLF922",
+        "USB-C-CAB03-SLF923",
+        "USB-C-CAB03-SLF924",
+        "USB-C-CAB03-SLF925",
+        "USB-C-CAB03-SLF926"
+      ]
+    },
+    {
+      "settings": {
+        "category": "All / Shelf Prepack",
+        "purchase": true,
+        "purchase_uom": "Units",
+        "routes": [
+          "Replenish on Order (MTO)",
+          "Manufacture"
+        ],
+        "sale": true,
+        "suppliers": [],
+        "type": "product",
+        "uom": "Units"
+      },
+      "codes": [
+        "USB-PACK-CAB01-SLF303-PP",
+        "USB-PACK-CAB01-SLF304-PP",
+        "USB-PACK-CAB01-SLF305-PP",
+        "USB-PACK-CAB01-SLF801-PP",
+        "USB-PACK-CAB01-SLF802-PP",
+        "USB-PACK-CAB01-SLF803-PP",
+        "USB-PACK-CAB01-SLF804-PP",
+        "USB-PACK-CAB01-SLF805-PP",
+        "USB-PACK-CAB01-SLF810-PP",
+        "USB-PACK-CAB01-SLF811-PP",
+        "USB-PACK-CAB01-SLF812-PP",
+        "USB-PACK-CAB01-SLF813-PP",
+        "USB-PACK-CAB01-SLF814-PP",
+        "USB-PACK-CAB01-SLF822-PP",
+        "USB-PACK-CAB01-SLF823-PP",
+        "USB-PACK-CAB01-SLF824-PP",
+        "USB-PACK-CAB01-SLF825-PP",
+        "USB-PACK-CAB01-SLF826-PP",
+        "USB-PACK-CAB02-SLF303-PP",
+        "USB-PACK-CAB02-SLF304-PP",
+        "USB-PACK-CAB02-SLF305-PP",
+        "USB-PACK-CAB02-SLF801-PP",
+        "USB-PACK-CAB02-SLF802-PP",
+        "USB-PACK-CAB02-SLF803-PP",
+        "USB-PACK-CAB02-SLF804-PP",
+        "USB-PACK-CAB02-SLF805-PP",
+        "USB-PACK-CAB02-SLF810-PP",
+        "USB-PACK-CAB02-SLF811-PP",
+        "USB-PACK-CAB02-SLF812-PP",
+        "USB-PACK-CAB02-SLF813-PP",
+        "USB-PACK-CAB02-SLF814-PP",
+        "USB-PACK-CAB02-SLF822-PP",
+        "USB-PACK-CAB02-SLF823-PP",
+        "USB-PACK-CAB02-SLF824-PP",
+        "USB-PACK-CAB02-SLF825-PP",
+        "USB-PACK-CAB02-SLF826-PP",
+        "USB-PACK-CAB03-SLF303-PP",
+        "USB-PACK-CAB03-SLF304-PP",
+        "USB-PACK-CAB03-SLF305-PP",
+        "USB-PACK-CAB03-SLF801-PP",
+        "USB-PACK-CAB03-SLF802-PP",
+        "USB-PACK-CAB03-SLF803-PP",
+        "USB-PACK-CAB03-SLF804-PP",
+        "USB-PACK-CAB03-SLF805-PP",
+        "USB-PACK-CAB03-SLF810-PP",
+        "USB-PACK-CAB03-SLF811-PP",
+        "USB-PACK-CAB03-SLF812-PP",
+        "USB-PACK-CAB03-SLF813-PP",
+        "USB-PACK-CAB03-SLF814-PP",
+        "USB-PACK-CAB03-SLF822-PP",
+        "USB-PACK-CAB03-SLF823-PP",
+        "USB-PACK-CAB03-SLF824-PP",
+        "USB-PACK-CAB03-SLF825-PP",
+        "USB-PACK-CAB03-SLF826-PP",
+        "USB-PACK-CAB03-SLF901-PP",
+        "USB-PACK-CAB03-SLF902-PP",
+        "USB-PACK-CAB03-SLF903-PP",
+        "USB-PACK-CAB03-SLF904-PP",
+        "USB-PACK-CAB03-SLF905-PP",
+        "USB-PACK-CAB03-SLF910-PP",
+        "USB-PACK-CAB03-SLF911-PP",
+        "USB-PACK-CAB03-SLF912-PP",
+        "USB-PACK-CAB03-SLF913-PP",
+        "USB-PACK-CAB03-SLF914-PP",
+        "USB-PACK-CAB03-SLF922-PP",
+        "USB-PACK-CAB03-SLF923-PP",
+        "USB-PACK-CAB03-SLF924-PP",
+        "USB-PACK-CAB03-SLF925-PP",
+        "USB-PACK-CAB03-SLF926-PP"
+      ]
+    }
+  ],
+  "prepack": {
+    "codes": [
+      "USB-PACK-CAB01-SLF303-PP",
+      "USB-PACK-CAB01-SLF304-PP",
+      "USB-PACK-CAB01-SLF305-PP",
+      "USB-PACK-CAB01-SLF801-PP",
+      "USB-PACK-CAB01-SLF802-PP",
+      "USB-PACK-CAB01-SLF803-PP",
+      "USB-PACK-CAB01-SLF804-PP",
+      "USB-PACK-CAB01-SLF805-PP",
+      "USB-PACK-CAB01-SLF810-PP",
+      "USB-PACK-CAB01-SLF811-PP",
+      "USB-PACK-CAB01-SLF812-PP",
+      "USB-PACK-CAB01-SLF813-PP",
+      "USB-PACK-CAB01-SLF814-PP",
+      "USB-PACK-CAB01-SLF822-PP",
+      "USB-PACK-CAB01-SLF823-PP",
+      "USB-PACK-CAB01-SLF824-PP",
+      "USB-PACK-CAB01-SLF825-PP",
+      "USB-PACK-CAB01-SLF826-PP",
+      "USB-PACK-CAB02-SLF303-PP",
+      "USB-PACK-CAB02-SLF304-PP",
+      "USB-PACK-CAB02-SLF305-PP",
+      "USB-PACK-CAB02-SLF801-PP",
+      "USB-PACK-CAB02-SLF802-PP",
+      "USB-PACK-CAB02-SLF803-PP",
+      "USB-PACK-CAB02-SLF804-PP",
+      "USB-PACK-CAB02-SLF805-PP",
+      "USB-PACK-CAB02-SLF810-PP",
+      "USB-PACK-CAB02-SLF811-PP",
+      "USB-PACK-CAB02-SLF812-PP",
+      "USB-PACK-CAB02-SLF813-PP",
+      "USB-PACK-CAB02-SLF814-PP",
+      "USB-PACK-CAB02-SLF822-PP",
+      "USB-PACK-CAB02-SLF823-PP",
+      "USB-PACK-CAB02-SLF824-PP",
+      "USB-PACK-CAB02-SLF825-PP",
+      "USB-PACK-CAB02-SLF826-PP",
+      "USB-PACK-CAB03-SLF303-PP",
+      "USB-PACK-CAB03-SLF304-PP",
+      "USB-PACK-CAB03-SLF305-PP",
+      "USB-PACK-CAB03-SLF801-PP",
+      "USB-PACK-CAB03-SLF802-PP",
+      "USB-PACK-CAB03-SLF803-PP",
+      "USB-PACK-CAB03-SLF804-PP",
+      "USB-PACK-CAB03-SLF805-PP",
+      "USB-PACK-CAB03-SLF810-PP",
+      "USB-PACK-CAB03-SLF811-PP",
+      "USB-PACK-CAB03-SLF812-PP",
+      "USB-PACK-CAB03-SLF813-PP",
+      "USB-PACK-CAB03-SLF814-PP",
+      "USB-PACK-CAB03-SLF822-PP",
+      "USB-PACK-CAB03-SLF823-PP",
+      "USB-PACK-CAB03-SLF824-PP",
+      "USB-PACK-CAB03-SLF825-PP",
+      "USB-PACK-CAB03-SLF826-PP",
+      "USB-PACK-CAB03-SLF901-PP",
+      "USB-PACK-CAB03-SLF902-PP",
+      "USB-PACK-CAB03-SLF903-PP",
+      "USB-PACK-CAB03-SLF904-PP",
+      "USB-PACK-CAB03-SLF905-PP",
+      "USB-PACK-CAB03-SLF910-PP",
+      "USB-PACK-CAB03-SLF911-PP",
+      "USB-PACK-CAB03-SLF912-PP",
+      "USB-PACK-CAB03-SLF913-PP",
+      "USB-PACK-CAB03-SLF914-PP",
+      "USB-PACK-CAB03-SLF922-PP",
+      "USB-PACK-CAB03-SLF923-PP",
+      "USB-PACK-CAB03-SLF924-PP",
+      "USB-PACK-CAB03-SLF925-PP",
+      "USB-PACK-CAB03-SLF926-PP"
+    ],
+    "type": "normal",
+    "operation": {
+      "name": "Pakavimas",
+      "workcenter": "Pakuotojai (Arūnas, Rolandas, Urhan)",
+      "time_mode": "manual",
+      "minutes": 0.5,
+      "sequence": 1
+    }
+  },
+  "apack": {
+    "APACK-EU-C-CAB01-WAC101-A": [
+      [
+        "EU-CRWSIDE-SREW-400x366-WW",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-400x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-HALFCUTBACKR-SREW-387x489.5-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-363x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-400x366-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x363-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x363-WW",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-EU-C-CAB01-WAC102-A": [
+      [
+        "EU-CRWSIDE-SREW-600x366-WW",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-600x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-HALFCUTBACKR-SREW-587x489.5-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-563x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-600x366-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x563-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x563-WW",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-EU-C-CAB01-WAC103-A": [
+      [
+        "EU-CRWSIDE-SREW-800x366-WW",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-800x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-763x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-800x366-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x763-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x763-WW",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-EU-C-CAB01-WAC104-A": [
+      [
+        "EU-CRWSIDE-SREW-1000x366-WW",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-1000x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-963x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-1000x366-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x963-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x963-WW",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-EU-C-CAB02-WAC101-A": [
+      [
+        "EU-CRWSIDE-SREW-400x366-BB",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-400x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-HALFCUTBACKR-SREW-387x489.5-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-363x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-400x366-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x363-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x363-BB",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-EU-C-CAB02-WAC102-A": [
+      [
+        "EU-CRWSIDE-SREW-600x366-BB",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-600x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-HALFCUTBACKR-SREW-587x489.5-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-563x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-600x366-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x563-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x563-BB",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-EU-C-CAB02-WAC103-A": [
+      [
+        "EU-CRWSIDE-SREW-800x366-BB",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-800x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-763x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-800x366-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x763-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x763-BB",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-EU-C-CAB02-WAC104-A": [
+      [
+        "EU-CRWSIDE-SREW-1000x366-BB",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-1000x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-963x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-1000x366-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x963-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x963-BB",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-EU-C-CAB03-WAC101-A": [
+      [
+        "EU-CRWSIDE-SREW-400x366-NO",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-400x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-HALFCUTBACKR-SREW-387x489.5-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-363x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-400x366-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x363-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x363-NO",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-EU-C-CAB03-WAC102-A": [
+      [
+        "EU-CRWSIDE-SREW-600x366-NO",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-600x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-HALFCUTBACKR-SREW-587x489.5-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-563x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-600x366-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x563-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x563-NO",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-EU-C-CAB03-WAC103-A": [
+      [
+        "EU-CRWSIDE-SREW-800x366-NO",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-800x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-763x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-800x366-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x763-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x763-NO",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-EU-C-CAB03-WAC104-A": [
+      [
+        "EU-CRWSIDE-SREW-1000x366-NO",
+        "Added",
+        "2"
+      ],
+      [
+        "EU-FILLER-SREW-1000x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-MIDSTIFF-SREW-963x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "EU-WALLSIDE-SREW-1000x366-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-75x963-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x963-NO",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-US-C-CAB01-WAC004-A": [
+      [
+        "US-FILLER-SREW-508x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "US-FILLER-SREW-75x762-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-471x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x725-WW",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-US-C-CAB01-WAC005-A": [
+      [
+        "US-FILLER-SREW-75x508-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-762x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "US-MIDSTIFF-SREW-725x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x471-WW",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-US-C-CAB01-WAC006-A": [
+      [
+        "US-FILLER-SREW-1016x75-WW",
+        "Added",
+        "1"
+      ],
+      [
+        "US-FILLER-SREW-75x1016-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x979-WW",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-979x75-WW",
+        "Added",
+        "1"
+      ]
+    ],
+    "APACK-US-C-CAB02-WAC004-A": [
+      [
+        "US-FILLER-SREW-508x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "US-FILLER-SREW-75x762-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-471x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x725-BB",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-US-C-CAB02-WAC005-A": [
+      [
+        "US-FILLER-SREW-75x508-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-762x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "US-MIDSTIFF-SREW-725x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x471-BB",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-US-C-CAB02-WAC006-A": [
+      [
+        "US-FILLER-SREW-1016x75-BB",
+        "Added",
+        "1"
+      ],
+      [
+        "US-FILLER-SREW-75x1016-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x979-BB",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-979x75-BB",
+        "Added",
+        "1"
+      ]
+    ],
+    "APACK-US-C-CAB03-WAC004-A": [
+      [
+        "US-FILLER-SREW-508x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "US-FILLER-SREW-75x762-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-471x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x725-NO",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-US-C-CAB03-WAC005-A": [
+      [
+        "US-FILLER-SREW-75x508-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-FILLER-SREW-762x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "US-MIDSTIFF-SREW-725x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x471-NO",
+        "Removed",
+        "0"
+      ]
+    ],
+    "APACK-US-C-CAB03-WAC006-A": [
+      [
+        "US-FILLER-SREW-1016x75-NO",
+        "Added",
+        "1"
+      ],
+      [
+        "US-FILLER-SREW-75x1016-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-75x979-NO",
+        "Removed",
+        "0"
+      ],
+      [
+        "US-MIDSTIFF-SREW-979x75-NO",
+        "Added",
+        "1"
+      ]
+    ]
+  },
+  "reordering": {
+    "UNI-D-CAB99-DOC100": {
+      "warehouse": "Furnibox",
+      "location": "WH/STOCK",
+      "minimum": 0,
+      "maximum": 0,
+      "multiple": 1,
+      "trigger": "auto"
+    }
+  },
+  "names": {
+    "1632305B/0381": "Linear light with sensor - W15 (Aluminium)",
+    "1632305B/0457": "Linear light with sensor - W18 (Aluminium)",
+    "1632305B/0533": "Linear light with sensor - W21 (Aluminium)",
+    "1632305B/0610": "Linear light with sensor - W24 (Aluminium)",
+    "1632305B/0762": "Linear light with sensor - W30 (Aluminium)",
+    "1632305B/0914": "Linear light with sensor - W36 (Aluminium)",
+    "1632332B/0381": "Linear light with sensor - W15 (black)",
+    "1632332B/0457": "Linear light with sensor - W18 (black)",
+    "1632332B/0533": "Linear light with sensor - W21 (black)",
+    "1632332B/0610": "Linear light with sensor - W24 (black)",
+    "1632332B/0762": "Linear light with sensor- W30 (black)",
+    "1632332B/0914": "Linear light with sensor- W36 (black)",
+    "1632405B/0381": "Linear light - W15 (Aluminium)",
+    "1632405B/0457": "Linear light - W18 (Aluminium)",
+    "1632405B/0533": "Linear light - W21 (Aluminium)",
+    "1632405B/0610": "Linear light - W24 (Aluminium)",
+    "1632405B/0762": "Linear light - W30 (Aluminium)",
+    "1632405B/0914": "Linear light - W36 (Aluminium)",
+    "1632432B/0381": "Linear light - W15 (Black)",
+    "1632432B/0457": "Linear light - W18 (Black)",
+    "1632432B/0533": "Linear light - W21 (Black)",
+    "1632432B/0610": "Linear light - W24 (Black)",
+    "1632432B/0762": "Linear light - W30 (Black)",
+    "1632432B/0914": "Linear light - W36 (Black)",
+    "EU-CRWSIDE-SREW-1000x366-BB": "Black - U999 ST12",
+    "EU-CRWSIDE-SREW-1000x366-NO": "Natural oak - H3368 ST12",
+    "EU-CRWSIDE-SREW-1000x366-WW": "White - W1000 ST9",
+    "EU-CRWSIDE-SREW-400x366-BB": "Black - U999 ST9",
+    "EU-CRWSIDE-SREW-400x366-NO": "Natural oak - H3368 ST12",
+    "EU-CRWSIDE-SREW-400x366-WW": "White - W1000 ST9",
+    "EU-CRWSIDE-SREW-600x366-BB": "Black - U999 ST10",
+    "EU-CRWSIDE-SREW-600x366-NO": "Natural oak - H3368 ST12",
+    "EU-CRWSIDE-SREW-600x366-WW": "White - W1000 ST9",
+    "EU-CRWSIDE-SREW-800x366-BB": "Black - U999 ST11",
+    "EU-CRWSIDE-SREW-800x366-NO": "Natural oak - H3368 ST12",
+    "EU-CRWSIDE-SREW-800x366-WW": "White - W1000 ST9",
+    "EU-CUTBACK-SREW-787x779-BB": "Black - U999 ST9",
+    "EU-CUTBACK-SREW-787x779-NO": "Natural oak - H3368 ST12",
+    "EU-CUTBACK-SREW-787x779-WW": "White - W1000 ST9",
+    "EU-FILLER-SREW-1000x75-BB": "Black - U999 ST9",
+    "EU-FILLER-SREW-1000x75-NO": "Natural oak - H3368 ST12",
+    "EU-FILLER-SREW-1000x75-WW": "White - W1000 ST9",
+    "EU-FILLER-SREW-400x75-BB": "Black - U999 ST9",
+    "EU-FILLER-SREW-400x75-NO": "Natural oak - H3368 ST12",
+    "EU-FILLER-SREW-400x75-WW": "White - W1000 ST9",
+    "EU-FILLER-SREW-600x75-BB": "Black - U999 ST9",
+    "EU-FILLER-SREW-600x75-NO": "Natural oak - H3368 ST12",
+    "EU-FILLER-SREW-600x75-WW": "White - W1000 ST9",
+    "EU-FILLER-SREW-800x75-BB": "Black - U999 ST9",
+    "EU-FILLER-SREW-800x75-NO": "Natural oak - H3368 ST12",
+    "EU-FILLER-SREW-800x75-WW": "White - W1000 ST9",
+    "EU-MIDSTIFF-SREW-363x75-BB": "Black - U999 ST9",
+    "EU-MIDSTIFF-SREW-363x75-NO": "Natural oak - H3368 ST12",
+    "EU-MIDSTIFF-SREW-363x75-WW": "White - W1000 ST9",
+    "EU-MIDSTIFF-SREW-563x75-BB": "Black - U999 ST9",
+    "EU-MIDSTIFF-SREW-563x75-NO": "Natural oak - H3368 ST12",
+    "EU-MIDSTIFF-SREW-563x75-WW": "White - W1000 ST9",
+    "EU-MIDSTIFF-SREW-763x75-BB": "Black - U999 ST9",
+    "EU-MIDSTIFF-SREW-763x75-NO": "Natural oak - H3368 ST12",
+    "EU-MIDSTIFF-SREW-763x75-WW": "White - W1000 ST9",
+    "EU-MIDSTIFF-SREW-963x75-BB": "Black - U999 ST9",
+    "EU-MIDSTIFF-SREW-963x75-NO": "Natural oak - H3368 ST12",
+    "EU-MIDSTIFF-SREW-963x75-WW": "White - W1000 ST9",
+    "UNI-D-CAB99-DOC100": "Preassembled Cabinets",
+    "US-CUTBACK-SREW-1003x944-BB": "Black - U999 ST9",
+    "US-CUTBACK-SREW-1003x944-NO": "Natural oak - H3368 ST12",
+    "US-CUTBACK-SREW-1003x944-WW": "White - W1000 ST9",
+    "US-FILLER-SREW-1016x75-BB": "Black - U999 ST9",
+    "US-FILLER-SREW-1016x75-NO": "Natural oak - H3368 ST12",
+    "US-FILLER-SREW-1016x75-WW": "White - W1000 ST9",
+    "US-FILLER-SREW-508x75-BB": "Black - U999 ST9",
+    "US-FILLER-SREW-508x75-NO": "Natural oak - H3368 ST12",
+    "US-FILLER-SREW-508x75-WW": "White - W1000 ST9",
+    "US-FILLER-SREW-762x75-BB": "Black - U999 ST9",
+    "US-FILLER-SREW-762x75-NO": "Natural oak - H3368 ST12",
+    "US-FILLER-SREW-762x75-WW": "White - W1000 ST9",
+    "US-MIDSTIFF-SREW-471x75-BB": "Black - U999 ST9",
+    "US-MIDSTIFF-SREW-471x75-NO": "Natural oak - H3368 ST12",
+    "US-MIDSTIFF-SREW-471x75-WW": "White - W1000 ST9",
+    "US-MIDSTIFF-SREW-725x75-BB": "Black - U999 ST9",
+    "US-MIDSTIFF-SREW-725x75-NO": "Natural oak - H3368 ST12",
+    "US-MIDSTIFF-SREW-725x75-WW": "White - W1000 ST9",
+    "US-MIDSTIFF-SREW-979x75-BB": "Black - U999 ST9",
+    "US-MIDSTIFF-SREW-979x75-NO": "Natural oak - H3368 ST12",
+    "US-MIDSTIFF-SREW-979x75-WW": "White - W1000 ST9",
+    "US-PROSLEEVE-D15": "Aluminium Sleeve for Shelves D15",
+    "US-PROSLEEVE-D24": "Aluminium Sleeve for Shelves D24",
+    "US-SREW-SHELF-LED-344x339-BB": "Black - U999 ST9",
+    "US-SREW-SHELF-LED-344x339-NO": "Natural oak - H3368 ST12",
+    "US-SREW-SHELF-LED-344x339-WW": "White - W1000 ST9",
+    "US-SREW-SHELF-LED-344x574-BB": "Black - U999 ST10",
+    "US-SREW-SHELF-LED-344x574-NO": "Natural oak - H3368 ST13",
+    "US-SREW-SHELF-LED-344x574-WW": "White - W1000 ST10",
+    "US-SREW-SHELF-LED-420x339-BB": "Black - U999 ST11",
+    "US-SREW-SHELF-LED-420x339-NO": "Natural oak - H3368 ST14",
+    "US-SREW-SHELF-LED-420x339-WW": "White - W1000 ST11",
+    "US-SREW-SHELF-LED-420x574-BB": "Black - U999 ST12",
+    "US-SREW-SHELF-LED-420x574-NO": "Natural oak - H3368 ST15",
+    "US-SREW-SHELF-LED-420x574-WW": "White - W1000 ST12",
+    "US-SREW-SHELF-LED-496x339-BB": "Black - U999 ST13",
+    "US-SREW-SHELF-LED-496x339-NO": "Natural oak - H3368 ST16",
+    "US-SREW-SHELF-LED-496x339-WW": "White - W1000 ST13",
+    "US-SREW-SHELF-LED-496x574-BB": "Black - U999 ST14",
+    "US-SREW-SHELF-LED-496x574-NO": "Natural oak - H3368 ST17",
+    "US-SREW-SHELF-LED-496x574-WW": "White - W1000 ST14",
+    "US-SREW-SHELF-LED-573x339-BB": "Black - U999 ST15",
+    "US-SREW-SHELF-LED-573x339-NO": "Natural oak - H3368 ST18",
+    "US-SREW-SHELF-LED-573x339-WW": "White - W1000 ST15",
+    "US-SREW-SHELF-LED-573x574-BB": "Black - U999 ST16",
+    "US-SREW-SHELF-LED-573x574-NO": "Natural oak - H3368 ST19",
+    "US-SREW-SHELF-LED-573x574-WW": "White - W1000 ST16",
+    "US-SREW-SHELF-LED-725x339-BB": "Black - U999 ST17",
+    "US-SREW-SHELF-LED-725x339-NO": "Natural oak - H3368 ST20",
+    "US-SREW-SHELF-LED-725x339-WW": "White - W1000 ST17",
+    "US-SREW-SHELF-LED-725x574-BB": "Black - U999 ST18",
+    "US-SREW-SHELF-LED-725x574-NO": "Natural oak - H3368 ST21",
+    "US-SREW-SHELF-LED-725x574-WW": "White - W1000 ST18",
+    "US-SREW-SHELF-LED-877x339-BB": "Black - U999 ST19",
+    "US-SREW-SHELF-LED-877x339-NO": "Natural oak - H3368 ST22",
+    "US-SREW-SHELF-LED-877x339-WW": "White - W1000 ST19",
+    "US-SREW-SHELF-LED-877x574-BB": "Black - U999 ST20",
+    "US-SREW-SHELF-LED-877x574-NO": "Natural oak - H3368 ST23",
+    "US-SREW-SHELF-LED-877x574-WW": "White - W1000 ST20",
+    "US-SREW-SHELF-LEDROD-573x339-BB": "Black - U999 ST9",
+    "US-SREW-SHELF-LEDROD-573x339-NO": "Natural oak - H3368 ST12",
+    "US-SREW-SHELF-LEDROD-573x339-WW": "White - W1000 ST9",
+    "US-SREW-SHELF-LEDROD-725x339-BB": "Black - U999 ST9",
+    "US-SREW-SHELF-LEDROD-725x339-NO": "Natural oak - H3368 ST12",
+    "US-SREW-SHELF-LEDROD-725x339-WW": "White - W1000 ST9",
+    "US-SREW-SHELF-LEDROD-877x339-BB": "Black - U999 ST9",
+    "US-SREW-SHELF-LEDROD-877x339-NO": "Natural oak - H3368 ST12",
+    "US-SREW-SHELF-LEDROD-877x339-WW": "White - W1000 ST9",
+    "US-SREW-SHELF-ROD-573x339-BB": "Black - U999 ST9",
+    "US-SREW-SHELF-ROD-573x339-NO": "Natural oak - H3368 ST12",
+    "US-SREW-SHELF-ROD-573x339-WW": "White - W1000 ST9",
+    "US-SREW-SHELF-ROD-725x339-BB": "Black - U999 ST9",
+    "US-SREW-SHELF-ROD-725x339-NO": "Natural oak - H3368 ST12",
+    "US-SREW-SHELF-ROD-725x339-WW": "White - W1000 ST9",
+    "US-SREW-SHELF-ROD-877x339-BB": "Black - U999 ST9",
+    "US-SREW-SHELF-ROD-877x339-NO": "Natural oak - H3368 ST12",
+    "US-SREW-SHELF-ROD-877x339-WW": "White - W1000 ST9",
+    "USB-C-CAB01-SLF303": "Shelf - W24 D15 - Shelf with clothing rod",
+    "USB-C-CAB01-SLF304": "Shelf - W30 D15 - Shelf with clothing rod",
+    "USB-C-CAB01-SLF305": "Shelf - W36 D15 - Shelf with clothing rod",
+    "USB-C-CAB01-SLF801": "Shelf - W15 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB01-SLF802": "Shelf - W18 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB01-SLF803": "Shelf - W24 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB01-SLF804": "Shelf - W30 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB01-SLF805": "Shelf - W36 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB01-SLF810": "Shelf - W15 D24 - Shelf with integrated light (silver)",
+    "USB-C-CAB01-SLF811": "Shelf - W18 D24 - Shelf with integrated light (silver)",
+    "USB-C-CAB01-SLF812": "Shelf - W24 D24 - Shelf with integrated light (silver)",
+    "USB-C-CAB01-SLF813": "Shelf - W30 D24 - Shelf with integrated light (silver)",
+    "USB-C-CAB01-SLF814": "Shelf - W36 D24 - Shelf with integrated light (silver)",
+    "USB-C-CAB01-SLF822": "Shelf - W24 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-C-CAB01-SLF823": "Shelf - W30 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-C-CAB01-SLF824": "Shelf - W36 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-C-CAB01-SLF825": "Shelf - W21 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB01-SLF826": "Shelf - W21 D24 - Shelf with integrated light (silver)",
+    "USB-C-CAB02-SLF303": "Shelf - W24 D15 - Shelf with clothing rod",
+    "USB-C-CAB02-SLF304": "Shelf - W30 D15 - Shelf with clothing rod",
+    "USB-C-CAB02-SLF305": "Shelf - W36 D15 - Shelf with clothing rod",
+    "USB-C-CAB02-SLF801": "Shelf - W15 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB02-SLF802": "Shelf - W18 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB02-SLF803": "Shelf - W24 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB02-SLF804": "Shelf - W30 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB02-SLF805": "Shelf - W36 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB02-SLF810": "Shelf - W15 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB02-SLF811": "Shelf - W18 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB02-SLF812": "Shelf - W24 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB02-SLF813": "Shelf - W30 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB02-SLF814": "Shelf - W36 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB02-SLF822": "Shelf - W24 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-C-CAB02-SLF823": "Shelf - W30 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-C-CAB02-SLF824": "Shelf - W36 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-C-CAB02-SLF825": "Shelf - W21 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB02-SLF826": "Shelf - W21 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF303": "Shelf - W24 D15 - Shelf with clothing rod",
+    "USB-C-CAB03-SLF304": "Shelf - W30 D15 - Shelf with clothing rod",
+    "USB-C-CAB03-SLF305": "Shelf - W36 D15 - Shelf with clothing rod",
+    "USB-C-CAB03-SLF801": "Shelf - W15 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF802": "Shelf - W18 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF803": "Shelf - W24 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF804": "Shelf - W30 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF805": "Shelf - W36 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF810": "Shelf - W15 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF811": "Shelf - W18 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF812": "Shelf - W24 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF813": "Shelf - W30 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF814": "Shelf - W36 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF822": "Shelf - W24 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-C-CAB03-SLF823": "Shelf - W30 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-C-CAB03-SLF824": "Shelf - W36 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-C-CAB03-SLF825": "Shelf - W21 D15 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF826": "Shelf - W21 D24 - Shelf with integrated light (black)",
+    "USB-C-CAB03-SLF901": "Shelf - W15 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB03-SLF902": "Shelf - W18 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB03-SLF903": "Shelf - W24 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB03-SLF904": "Shelf - W30 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB03-SLF905": "Shelf - W36 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB03-SLF910": "Shelf - W15 D24 - Shelf with integrated light (silver)",
+    "USB-C-CAB03-SLF911": "Shelf - W18 D24 - Shelf with integrated light (silver)",
+    "USB-C-CAB03-SLF912": "Shelf - W24 D24 - Shelf with integrated light (silver)",
+    "USB-C-CAB03-SLF913": "Shelf - W30 D24 - Shelf with integrated light (silver)",
+    "USB-C-CAB03-SLF914": "Shelf - W36 D24 - Shelf with integrated light (silver)",
+    "USB-C-CAB03-SLF922": "Shelf - W24 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-C-CAB03-SLF923": "Shelf - W30 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-C-CAB03-SLF924": "Shelf - W36 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-C-CAB03-SLF925": "Shelf - W21 D15 - Shelf with integrated light (silver)",
+    "USB-C-CAB03-SLF926": "Shelf - W21 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF303-PP": "Shelf - W24 D15 - Shelf with clothing rod",
+    "USB-PACK-CAB01-SLF304-PP": "Shelf - W30 D15 - Shelf with clothing rod",
+    "USB-PACK-CAB01-SLF305-PP": "Shelf - W36 D15 - Shelf with clothing rod",
+    "USB-PACK-CAB01-SLF801-PP": "Shelf - W15 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF802-PP": "Shelf - W18 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF803-PP": "Shelf - W24 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF804-PP": "Shelf - W30 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF805-PP": "Shelf - W36 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF810-PP": "Shelf - W15 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF811-PP": "Shelf - W18 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF812-PP": "Shelf - W24 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF813-PP": "Shelf - W30 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF814-PP": "Shelf - W36 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF822-PP": "Shelf - W24 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-PACK-CAB01-SLF823-PP": "Shelf - W30 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-PACK-CAB01-SLF824-PP": "Shelf - W36 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-PACK-CAB01-SLF825-PP": "Shelf - W21 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB01-SLF826-PP": "Shelf - W21 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB02-SLF303-PP": "Shelf - W24 D15 - Shelf with clothing rod",
+    "USB-PACK-CAB02-SLF304-PP": "Shelf - W30 D15 - Shelf with clothing rod",
+    "USB-PACK-CAB02-SLF305-PP": "Shelf - W36 D15 - Shelf with clothing rod",
+    "USB-PACK-CAB02-SLF801-PP": "Shelf - W15 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB02-SLF802-PP": "Shelf - W18 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB02-SLF803-PP": "Shelf - W24 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB02-SLF804-PP": "Shelf - W30 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB02-SLF805-PP": "Shelf - W36 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB02-SLF810-PP": "Shelf - W15 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB02-SLF811-PP": "Shelf - W18 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB02-SLF812-PP": "Shelf - W24 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB02-SLF813-PP": "Shelf - W30 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB02-SLF814-PP": "Shelf - W36 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB02-SLF822-PP": "Shelf - W24 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-PACK-CAB02-SLF823-PP": "Shelf - W30 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-PACK-CAB02-SLF824-PP": "Shelf - W36 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-PACK-CAB02-SLF825-PP": "Shelf - W21 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB02-SLF826-PP": "Shelf - W21 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF303-PP": "Shelf - W24 D15 - Shelf with clothing rod",
+    "USB-PACK-CAB03-SLF304-PP": "Shelf - W30 D15 - Shelf with clothing rod",
+    "USB-PACK-CAB03-SLF305-PP": "Shelf - W36 D15 - Shelf with clothing rod",
+    "USB-PACK-CAB03-SLF801-PP": "Shelf - W15 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF802-PP": "Shelf - W18 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF803-PP": "Shelf - W24 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF804-PP": "Shelf - W30 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF805-PP": "Shelf - W36 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF810-PP": "Shelf - W15 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF811-PP": "Shelf - W18 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF812-PP": "Shelf - W24 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF813-PP": "Shelf - W30 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF814-PP": "Shelf - W36 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF822-PP": "Shelf - W24 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-PACK-CAB03-SLF823-PP": "Shelf - W30 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-PACK-CAB03-SLF824-PP": "Shelf - W36 D15 - Shelf with integrated light (black) & clothing rod",
+    "USB-PACK-CAB03-SLF825-PP": "Shelf - W21 D15 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF826-PP": "Shelf - W21 D24 - Shelf with integrated light (black)",
+    "USB-PACK-CAB03-SLF901-PP": "Shelf - W15 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB03-SLF902-PP": "Shelf - W18 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB03-SLF903-PP": "Shelf - W24 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB03-SLF904-PP": "Shelf - W30 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB03-SLF905-PP": "Shelf - W36 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB03-SLF910-PP": "Shelf - W15 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB03-SLF911-PP": "Shelf - W18 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB03-SLF912-PP": "Shelf - W24 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB03-SLF913-PP": "Shelf - W30 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB03-SLF914-PP": "Shelf - W36 D24 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB03-SLF922-PP": "Shelf - W24 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-PACK-CAB03-SLF923-PP": "Shelf - W30 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-PACK-CAB03-SLF924-PP": "Shelf - W36 D15 - Shelf with integrated light (silver) & clothing rod",
+    "USB-PACK-CAB03-SLF925-PP": "Shelf - W21 D15 - Shelf with integrated light (silver)",
+    "USB-PACK-CAB03-SLF926-PP": "Shelf - W21 D24 - Shelf with integrated light (silver)"
+  }
+}

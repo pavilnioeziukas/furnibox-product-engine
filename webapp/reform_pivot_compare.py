@@ -343,6 +343,61 @@ def confirmation_digest(ref, item, report):
     return hashlib.sha256(json.dumps(package, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
 
 
+
+def save_stage_plan(result_id, digest, reference_rows, report):
+    """Keep the internal plan separate from the immutable submitted package."""
+    from flask import current_app
+    from webapp.reform_stage_plan import read_production_plan
+
+    try:
+        plan = dict(read_production_plan(reference_rows, report), status="prepared")
+    except Exception as error:
+        current_app.logger.warning("Reform plan unavailable (%s)", type(error).__name__)
+        plan = {"status": "unavailable", "reason": "Production reconciliation could not be completed"}
+    with db() as conn:
+        conn.execute("""CREATE TABLE IF NOT EXISTS pivot_stage_plans (
+            result_id TEXT PRIMARY KEY, digest TEXT NOT NULL, created TEXT NOT NULL,
+            payload BLOB NOT NULL)""")
+        conn.execute("INSERT OR REPLACE INTO pivot_stage_plans VALUES (?,?,?,?)",
+                     (result_id, digest, now(), pack(plan)))
+
+
+@reform.post('/pivot-compare/results/<result_id>/furnibox-stage-plan/refresh')
+def refresh_furnibox_stage_plan(result_id):
+    if not admin():
+        abort(403)
+    with db() as conn:
+        schema(conn)
+        item = conn.execute('SELECT * FROM pivot_comparisons WHERE id=?', (result_id,)).fetchone()
+        confirmed = conn.execute(
+            'SELECT * FROM pivot_confirmations WHERE result_id=?', (result_id,)
+        ).fetchone()
+        if not item or not confirmed:
+            abort(404)
+        if request.form.get('package_digest') != confirmed['package_digest']:
+            abort(409, 'Refresh the submission before recalculating the plan.')
+        ref = reference(conn, item['reference_id'])
+        reference_rows, report = unpack(ref['payload']), unpack(confirmed['payload'])
+    save_stage_plan(result_id, confirmed['package_digest'], reference_rows, report)
+    return redirect(url_for('reform.furnibox_stage_plan', result_id=result_id))
+
+
+@reform.get('/pivot-compare/results/<result_id>/furnibox-stage-plan')
+def furnibox_stage_plan(result_id):
+    if not admin():
+        abort(403)
+    with db() as conn:
+        exists = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='pivot_stage_plans'"
+        ).fetchone()
+        row = conn.execute("SELECT * FROM pivot_stage_plans WHERE result_id=?",
+                           (result_id,)).fetchone() if exists else None
+        if not row:
+            abort(404, "This submission has no Stage plan")
+        return {"result_id": result_id, "digest": row["digest"],
+                "checked_at": row["created"], **unpack(row["payload"])}
+
+
 @reform.post('/pivot-compare/results/<result_id>/confirm')
 def pivot_compare_confirm(result_id):
     if not request.form.get('confirm') == 'yes':
@@ -372,6 +427,8 @@ def pivot_compare_confirm(result_id):
                 abort(400, 'There are no changes to confirm.')
             conn.execute('INSERT INTO pivot_confirmations VALUES (?,?,?,?,?)',
                          (result_id, owner(), now(), expected, pack(report)))
+    if not existing:
+        save_stage_plan(result_id, expected, unpack(ref['payload']), report)
     flash('Changes confirmed and submitted to Furnibox. The reviewed package is locked.')
     return redirect(url_for('reform.pivot_compare_result', result_id=result_id))
 
