@@ -15,6 +15,131 @@ from webapp.reform_excel import LIMIT, read_book
 from webapp.reform_pivot import ALIASES, NAME, HEADERS
 
 
+# Approved component allocation from Furnibox_Tamara_52(1).xlsx.
+# Rows are keyed by exact parent SKU, and amounts are per one finished item.
+SHELF_PAIR_PROFILES = {
+    'USB-C-CAB01-SLF303': ['USB-PACK-CAB01-SLF303-PP', {'USB-PACK-CAB01-SLF303-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC153': '1', 'US-PROSLEEVE-D15': '2'}, {'US-SREW-SHELF-ROD-573x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF304': ['USB-PACK-CAB01-SLF304-PP', {'USB-PACK-CAB01-SLF304-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC153': '1', 'US-PROSLEEVE-D15': '2'}, {'US-SREW-SHELF-ROD-725x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF305': ['USB-PACK-CAB01-SLF305-PP', {'USB-PACK-CAB01-SLF305-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC153': '1', 'US-PROSLEEVE-D15': '2'}, {'US-SREW-SHELF-ROD-877x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF801': ['USB-PACK-CAB01-SLF801-PP', {'USB-PACK-CAB01-SLF801-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-343-MS': '1'}, {'US-SREW-SHELF-LED-344x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF802': ['USB-PACK-CAB01-SLF802-PP', {'USB-PACK-CAB01-SLF802-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-343-MS': '1'}, {'US-SREW-SHELF-LED-420x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF803': ['USB-PACK-CAB01-SLF803-PP', {'USB-PACK-CAB01-SLF803-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-572-MS': '1'}, {'US-SREW-SHELF-LED-573x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF804': ['USB-PACK-CAB01-SLF804-PP', {'USB-PACK-CAB01-SLF804-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MS': '1'}, {'US-SREW-SHELF-LED-725x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF805': ['USB-PACK-CAB01-SLF805-PP', {'USB-PACK-CAB01-SLF805-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MS': '1'}, {'US-SREW-SHELF-LED-877x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF810': ['USB-PACK-CAB01-SLF810-PP', {'USB-PACK-CAB01-SLF810-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-419-MS': '1'}, {'US-SREW-SHELF-LED-344x574-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF811': ['USB-PACK-CAB01-SLF811-PP', {'USB-PACK-CAB01-SLF811-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-419-MS': '1'}, {'US-SREW-SHELF-LED-420x574-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF812': ['USB-PACK-CAB01-SLF812-PP', {'USB-PACK-CAB01-SLF812-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-572-MS': '1'}, {'US-SREW-SHELF-LED-573x574-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF813': ['USB-PACK-CAB01-SLF813-PP', {'USB-PACK-CAB01-SLF813-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-876-MS': '1'}, {'US-SREW-SHELF-LED-725x574-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF814': ['USB-PACK-CAB01-SLF814-PP', {'USB-PACK-CAB01-SLF814-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-876-MS': '1'}, {'US-SREW-SHELF-LED-877x574-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF822': ['USB-PACK-CAB01-SLF822-PP', {'USB-PACK-CAB01-SLF822-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-572-MS': '1'}, {'US-SREW-SHELF-LEDROD-573x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF823': ['USB-PACK-CAB01-SLF823-PP', {'USB-PACK-CAB01-SLF823-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MS': '1'}, {'US-SREW-SHELF-LEDROD-725x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF824': ['USB-PACK-CAB01-SLF824-PP', {'USB-PACK-CAB01-SLF824-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-876-MS': '1'}, {'US-SREW-SHELF-LEDROD-877x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF825': ['USB-PACK-CAB01-SLF825-PP', {'USB-PACK-CAB01-SLF825-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-495-MS': '1'}, {'US-SREW-SHELF-LED-496x339-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB01-SLF826': ['USB-PACK-CAB01-SLF826-PP', {'USB-PACK-CAB01-SLF826-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-495-MS': '1'}, {'US-SREW-SHELF-LED-496x574-WW': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF303': ['USB-PACK-CAB02-SLF303-PP', {'USB-PACK-CAB02-SLF303-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC153': '1', 'US-PROSLEEVE-D15': '2'}, {'US-SREW-SHELF-ROD-573x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF304': ['USB-PACK-CAB02-SLF304-PP', {'USB-PACK-CAB02-SLF304-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC153': '1', 'US-PROSLEEVE-D15': '2'}, {'US-SREW-SHELF-ROD-725x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF305': ['USB-PACK-CAB02-SLF305-PP', {'USB-PACK-CAB02-SLF305-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC153': '1', 'US-PROSLEEVE-D15': '2'}, {'US-SREW-SHELF-ROD-877x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF801': ['USB-PACK-CAB02-SLF801-PP', {'USB-PACK-CAB02-SLF801-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-343-MB': '1'}, {'US-SREW-SHELF-LED-344x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF802': ['USB-PACK-CAB02-SLF802-PP', {'USB-PACK-CAB02-SLF802-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-343-MB': '1'}, {'US-SREW-SHELF-LED-420x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF803': ['USB-PACK-CAB02-SLF803-PP', {'USB-PACK-CAB02-SLF803-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-572-MB': '1'}, {'US-SREW-SHELF-LED-573x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF804': ['USB-PACK-CAB02-SLF804-PP', {'USB-PACK-CAB02-SLF804-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MB': '1'}, {'US-SREW-SHELF-LED-725x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF805': ['USB-PACK-CAB02-SLF805-PP', {'USB-PACK-CAB02-SLF805-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MB': '1'}, {'US-SREW-SHELF-LED-877x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF810': ['USB-PACK-CAB02-SLF810-PP', {'USB-PACK-CAB02-SLF810-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-419-MB': '1'}, {'US-SREW-SHELF-LED-344x574-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF811': ['USB-PACK-CAB02-SLF811-PP', {'USB-PACK-CAB02-SLF811-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-419-MB': '1'}, {'US-SREW-SHELF-LED-420x574-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF812': ['USB-PACK-CAB02-SLF812-PP', {'USB-PACK-CAB02-SLF812-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-572-MB': '1'}, {'US-SREW-SHELF-LED-573x574-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF813': ['USB-PACK-CAB02-SLF813-PP', {'USB-PACK-CAB02-SLF813-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-876-MB': '1'}, {'US-SREW-SHELF-LED-725x574-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF814': ['USB-PACK-CAB02-SLF814-PP', {'USB-PACK-CAB02-SLF814-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-876-MB': '1'}, {'US-SREW-SHELF-LED-877x574-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF822': ['USB-PACK-CAB02-SLF822-PP', {'USB-PACK-CAB02-SLF822-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-572-MB': '1'}, {'US-SREW-SHELF-LEDROD-573x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF823': ['USB-PACK-CAB02-SLF823-PP', {'USB-PACK-CAB02-SLF823-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MB': '1'}, {'US-SREW-SHELF-LEDROD-725x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF824': ['USB-PACK-CAB02-SLF824-PP', {'USB-PACK-CAB02-SLF824-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-876-MB': '1'}, {'US-SREW-SHELF-LEDROD-877x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF825': ['USB-PACK-CAB02-SLF825-PP', {'USB-PACK-CAB02-SLF825-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-495-MB': '1'}, {'US-SREW-SHELF-LED-496x339-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB02-SLF826': ['USB-PACK-CAB02-SLF826-PP', {'USB-PACK-CAB02-SLF826-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-495-MB': '1'}, {'US-SREW-SHELF-LED-496x574-BB': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF303': ['USB-PACK-CAB03-SLF303-PP', {'USB-PACK-CAB03-SLF303-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC153': '1', 'US-PROSLEEVE-D15': '2'}, {'US-SREW-SHELF-ROD-573x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF304': ['USB-PACK-CAB03-SLF304-PP', {'USB-PACK-CAB03-SLF304-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC153': '1', 'US-PROSLEEVE-D15': '2'}, {'US-SREW-SHELF-ROD-725x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF305': ['USB-PACK-CAB03-SLF305-PP', {'USB-PACK-CAB03-SLF305-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC153': '1', 'US-PROSLEEVE-D15': '2'}, {'US-SREW-SHELF-ROD-877x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF801': ['USB-PACK-CAB03-SLF801-PP', {'USB-PACK-CAB03-SLF801-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-343-MB': '1'}, {'US-SREW-SHELF-LED-344x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF802': ['USB-PACK-CAB03-SLF802-PP', {'USB-PACK-CAB03-SLF802-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-343-MB': '1'}, {'US-SREW-SHELF-LED-420x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF803': ['USB-PACK-CAB03-SLF803-PP', {'USB-PACK-CAB03-SLF803-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-572-MB': '1'}, {'US-SREW-SHELF-LED-573x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF804': ['USB-PACK-CAB03-SLF804-PP', {'USB-PACK-CAB03-SLF804-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MB': '1'}, {'US-SREW-SHELF-LED-725x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF805': ['USB-PACK-CAB03-SLF805-PP', {'USB-PACK-CAB03-SLF805-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MB': '1'}, {'US-SREW-SHELF-LED-877x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF810': ['USB-PACK-CAB03-SLF810-PP', {'USB-PACK-CAB03-SLF810-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-419-MB': '1'}, {'US-SREW-SHELF-LED-344x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF811': ['USB-PACK-CAB03-SLF811-PP', {'USB-PACK-CAB03-SLF811-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-419-MB': '1'}, {'US-SREW-SHELF-LED-420x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF812': ['USB-PACK-CAB03-SLF812-PP', {'USB-PACK-CAB03-SLF812-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-572-MB': '1'}, {'US-SREW-SHELF-LED-573x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF813': ['USB-PACK-CAB03-SLF813-PP', {'USB-PACK-CAB03-SLF813-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-876-MB': '1'}, {'US-SREW-SHELF-LED-725x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF814': ['USB-PACK-CAB03-SLF814-PP', {'USB-PACK-CAB03-SLF814-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-876-MB': '1'}, {'US-SREW-SHELF-LED-877x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF822': ['USB-PACK-CAB03-SLF822-PP', {'USB-PACK-CAB03-SLF822-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-572-MB': '1'}, {'US-SREW-SHELF-LEDROD-573x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF823': ['USB-PACK-CAB03-SLF823-PP', {'USB-PACK-CAB03-SLF823-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MB': '1'}, {'US-SREW-SHELF-LEDROD-725x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF824': ['USB-PACK-CAB03-SLF824-PP', {'USB-PACK-CAB03-SLF824-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-876-MB': '1'}, {'US-SREW-SHELF-LEDROD-877x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF825': ['USB-PACK-CAB03-SLF825-PP', {'USB-PACK-CAB03-SLF825-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-495-MB': '1'}, {'US-SREW-SHELF-LED-496x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF826': ['USB-PACK-CAB03-SLF826-PP', {'USB-PACK-CAB03-SLF826-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-495-MB': '1'}, {'US-SREW-SHELF-LED-496x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF901': ['USB-PACK-CAB03-SLF901-PP', {'USB-PACK-CAB03-SLF901-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-343-MS': '1'}, {'US-SREW-SHELF-LED-344x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF902': ['USB-PACK-CAB03-SLF902-PP', {'USB-PACK-CAB03-SLF902-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-343-MS': '1'}, {'US-SREW-SHELF-LED-420x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF903': ['USB-PACK-CAB03-SLF903-PP', {'USB-PACK-CAB03-SLF903-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-572-MS': '1'}, {'US-SREW-SHELF-LED-573x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF904': ['USB-PACK-CAB03-SLF904-PP', {'USB-PACK-CAB03-SLF904-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MS': '1'}, {'US-SREW-SHELF-LED-725x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF905': ['USB-PACK-CAB03-SLF905-PP', {'USB-PACK-CAB03-SLF905-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MS': '1'}, {'US-SREW-SHELF-LED-877x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF910': ['USB-PACK-CAB03-SLF910-PP', {'USB-PACK-CAB03-SLF910-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-419-MS': '1'}, {'US-SREW-SHELF-LED-344x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF911': ['USB-PACK-CAB03-SLF911-PP', {'USB-PACK-CAB03-SLF911-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-419-MS': '1'}, {'US-SREW-SHELF-LED-420x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF912': ['USB-PACK-CAB03-SLF912-PP', {'USB-PACK-CAB03-SLF912-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-572-MS': '1'}, {'US-SREW-SHELF-LED-573x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF913': ['USB-PACK-CAB03-SLF913-PP', {'USB-PACK-CAB03-SLF913-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-876-MS': '1'}, {'US-SREW-SHELF-LED-725x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF914': ['USB-PACK-CAB03-SLF914-PP', {'USB-PACK-CAB03-SLF914-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-876-MS': '1'}, {'US-SREW-SHELF-LED-877x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF922': ['USB-PACK-CAB03-SLF922-PP', {'USB-PACK-CAB03-SLF922-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-572-MS': '1'}, {'US-SREW-SHELF-LEDROD-573x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF923': ['USB-PACK-CAB03-SLF923-PP', {'USB-PACK-CAB03-SLF923-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-724-MS': '1'}, {'US-SREW-SHELF-LEDROD-725x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF924': ['USB-PACK-CAB03-SLF924-PP', {'USB-PACK-CAB03-SLF924-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC151': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-876-MS': '1'}, {'US-SREW-SHELF-LEDROD-877x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF925': ['USB-PACK-CAB03-SLF925-PP', {'USB-PACK-CAB03-SLF925-PP': '1', 'SLF-LED-HRD-4': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D15': '2', 'USB-LED-LAB01-495-MS': '1'}, {'US-SREW-SHELF-LED-496x339-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+    'USB-C-CAB03-SLF926': ['USB-PACK-CAB03-SLF926-PP', {'USB-PACK-CAB03-SLF926-PP': '1', 'SLF-LED-HRD-6': '1', 'UNI-D-ACC99-DOC152': '1', '1164901200S': '1', 'US-PROSLEEVE-D24': '2', 'USB-LED-LAB01-495-MS': '1'}, {'US-SREW-SHELF-LED-496x574-NO': '1'}, (1, 'Pakavimas', 'Pakuotojai (Ar\u016bnas, Rolandas, Urhan)', 0.5)],
+}
+SHELF_PAIR_BY_SKU = {sku: kit for kit, (prepack, *_) in SHELF_PAIR_PROFILES.items()
+                     for sku in (kit, prepack)}
+
+
+def shelf_stage_plan(before, report):
+    """Build a Stage target only when Poul's pair agrees with the approved physical contents."""
+    affected = set()
+    proposed = {}
+    for row in before:
+        if row['sku'] in SHELF_PAIR_BY_SKU:
+            proposed.setdefault(row['sku'], {})[row['material']] = Decimal(row['quantity'])
+    for row in report['changes']:
+        sku = row['sku']
+        if (sku.startswith(('USB-C-', 'USB-PACK-')) and '-SLF' in sku):
+            affected.add(SHELF_PAIR_BY_SKU.get(sku, sku))
+            target = proposed.setdefault(sku, {})
+            if row['new'] is None:
+                target.pop(row['material'], None)
+            else:
+                target[row['material']] = Decimal(row['new'])
+
+    def physical_total(prepack, kit_lines, prepack_lines):
+        totals = {code: Decimal(amount) for code, amount in kit_lines.items() if code != prepack}
+        for code, amount in prepack_lines.items():
+            totals[code] = totals.get(code, Decimal(0)) + Decimal(amount)
+        return totals
+
+    plan = []
+    for kit in sorted(affected):
+        profile = SHELF_PAIR_PROFILES.get(kit)
+        if profile is None:
+            plan.append({'kit': kit, 'status': 'review', 'reason': 'No approved shelf pair for this SKU'})
+            continue
+        prepack, kit_lines, prepack_lines, operation = profile
+        actual_kit, actual_prepack = proposed.get(kit, {}), proposed.get(prepack, {})
+        pair = {'kit': kit, 'prepack': prepack}
+        if (actual_kit.get(prepack) != 1
+                or physical_total(prepack, actual_kit, actual_prepack)
+                != physical_total(prepack, kit_lines, prepack_lines)):
+            pair.update(status='review', reason='Submitted components differ from the approved shelf pair')
+        else:
+            sequence, name, center, minutes = operation
+            pair.update(status='ready_for_stage_review', boms=[
+                {'sku': kit, 'type': 'phantom', 'quantity': 1, 'components': kit_lines, 'operations': []},
+                {'sku': prepack, 'type': 'normal', 'quantity': 1, 'components': prepack_lines,
+                 'operations': [{'sequence': sequence, 'name': name, 'work_center': center,
+                                 'minutes': minutes, 'time_mode': 'manual'}]},
+            ])
+        plan.append(pair)
+    return plan
+
+
 class PivotError(ValueError):
     def __init__(self, issues):
         self.issues = issues
@@ -338,6 +463,7 @@ def pivot_compare_result(result_id):
 
 
 def confirmation_digest(ref, item, report):
+    report = {key: value for key, value in report.items() if key != 'shelf_stage_plan'}
     package = {'reference_id': ref['id'], 'reference_sha256': ref['sha256'],
                'result_id': item['id'], 'upload_sha256': item['sha256'], 'report': report}
     return hashlib.sha256(json.dumps(package, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
@@ -370,6 +496,7 @@ def pivot_compare_confirm(result_id):
                 abort(409, 'The reviewed package does not match. Refresh and review the result.')
             if not report['changes'] and not (report.get('non_bom') or {}).get('new'):
                 abort(400, 'There are no changes to confirm.')
+            report['shelf_stage_plan'] = shelf_stage_plan(unpack(ref['payload']), report)
             conn.execute('INSERT INTO pivot_confirmations VALUES (?,?,?,?,?)',
                          (result_id, owner(), now(), expected, pack(report)))
     flash('Changes confirmed and submitted to Furnibox. The reviewed package is locked.')
@@ -464,6 +591,32 @@ def pivot_compare_download(result_id):
             for cell in col:
                 if isinstance(cell.value, str):
                     cell.data_type = 's'
+    if confirmation and admin():
+        shelf_plan = report.get('shelf_stage_plan')
+        if shelf_plan is None:
+            shelf_plan = shelf_stage_plan(unpack(ref['payload']), report)
+        if shelf_plan:
+            shelf = wb.create_sheet('Stage shelf BOMs')
+            shelf.append(['Pair', 'Pre-pack', 'Status', 'Reason', 'BOM SKU', 'BOM type', 'Base quantity',
+                          'Component', 'Component quantity', 'Operation sequence', 'Operation', 'Work center',
+                          'Duration (min)', 'Duration mode'])
+            for pair in shelf_plan:
+                identity = [pair['kit'], pair.get('prepack'), pair['status'], pair.get('reason')]
+                if pair['status'] == 'review':
+                    shelf.append(identity)
+                for bom in pair.get('boms', []):
+                    details = [bom['sku'], bom['type'], bom['quantity']]
+                    for component, quantity in bom['components'].items():
+                        shelf.append(identity + details + [component, float(quantity)])
+                    for operation in bom['operations']:
+                        shelf.append(identity + details + [None, None, operation['sequence'], operation['name'],
+                                     operation['work_center'], operation['minutes'], operation['time_mode']])
+            for row in shelf.iter_rows():
+                for cell in row:
+                    if isinstance(cell.value, str):
+                        cell.data_type = 's'
+            shelf.freeze_panes = 'A2'
+            shelf.auto_filter.ref = shelf.dimensions
     info = wb.create_sheet('Sources')
     for row in [['Reference version', ref['label']], ['Reference file', ref['filename']], ['Reference SHA256', ref['sha256']],
                 ['New version file', item['filename']], ['New version SHA256', item['sha256']], ['Uploaded by', item['actor']],
@@ -575,3 +728,4 @@ def furnibox_non_bom_check(result_id):
         ['product_id', 'product_tmpl_id', 'product_code'], context=context)
     rows = reconcile_non_bom((report.get('non_bom') or {}).get('new', []), products, supplier_rows)
     return {'result_id': result_id, 'checked_at': now(), 'rows': rows}
+
