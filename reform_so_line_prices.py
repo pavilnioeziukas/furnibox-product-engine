@@ -38,6 +38,9 @@ from pricing_bom_scope import supplement_pricing_graph
 PRICE_FILE = "Reform_Final_Prices.xlsx"
 OUTPUT_FILE = "Reform_SO_Line_Prices.xlsx"
 ADJUSTMENT = -0.07
+FPACK_LABOUR_MIN = 4.0
+FPACK_LABOUR_MAX = 10.0
+FPACK_LABOUR_COST_DIVISOR = 9.8
 # User-confirmed Reform -> purchase-reference identities (2026-09-08).
 # Do not strip zeros globally: they can be meaningful in other SKUs.
 PURCHASE_SKU_ALIASES = {
@@ -842,7 +845,7 @@ def _fpack_market_expression(sku, expression=""):
 
 def fpack_labour_cost(component_cost):
     """Return Tamara's FPACK packing labour from the cabinet-part cost."""
-    return min(10.0, max(4.0, float(component_cost) / 9.8))
+    return min(FPACK_LABOUR_MAX, max(FPACK_LABOUR_MIN, float(component_cost) / FPACK_LABOUR_COST_DIVISOR))
 
 
 def load_tamara_pricing_reference(path=TAMARA_PRICING_REFERENCE_PATH):

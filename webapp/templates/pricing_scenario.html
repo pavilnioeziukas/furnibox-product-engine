@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Naujas Reform kainoraštis · {{ product_engine.app_name }}{% endblock %}
 {% block content %}
+{% macro number(value) %}{{ ('%.8f'|format(value)).rstrip('0').rstrip('.')|replace('.', ',') }}{% endmacro %}
+{% macro tariff_cell(rates) %}
+  {% for label, amount in rates %}<div>{{ label }} <strong>{{ number(amount) }} €</strong></div>{% else %}–{% endfor %}
+{% endmacro %}
 <style>
   .scenario-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(295px, 1fr); gap: 20px; align-items: start; }
   .scenario-page h1, .scenario-page h2 { margin: 0 0 .45rem; }
@@ -97,6 +101,7 @@
 
     <section class="panel" id="parameters">
       <h2>Skaičiavimo parametrai</h2>
+      <p class="muted">Laukeliuose įrašykite planuojamą korekciją procentais. V10 reikšmės pateiktos po laukeliais.</p>
       <form method="post" action="{{ url_for('save_pricing_scenario') }}">
         <div class="scenario-fields">
           {% for field, label, help in [
@@ -109,12 +114,23 @@
           <label for="scenario-{{ field }}">{{ label }} (%) 
             <input id="scenario-{{ field }}" name="{{ field }}" type="number" step="0.01"
                    min="-99.99" max="{{ 0 if field == 'adjustment' else 1000 }}" value="{{ scenario[field] }}"
-                   {% if help %}aria-describedby="help-{{ field }}"{% endif %} required>
+                   aria-describedby="help-{{ field }}" required>
           </label>
-          {% if help %}<small id="help-{{ field }}" class="muted">{{ help }}</small>{% endif %}
+          <small id="help-{{ field }}" class="muted">
+            {% if field == 'adjustment' and v10_adjustment is not none %}
+              <strong>V10 · {{ number(v10_adjustment) }} %.</strong>
+            {% elif field == 'cabinet_assembly' and v10_cabinet_assembly is not none %}
+              <strong>V10 · {{ number(v10_cabinet_assembly) }} €.</strong>
+            {% elif field == 'business' or field == 'storage' %}
+              <a href="#tariff-scope">Žiūrėti galiojančias V10 sumas pagal kategoriją</a>
+            {% elif field == 'fpack' %}
+              <strong>V10 · {{ number(fpack_min) }}–{{ number(fpack_max) }} €.</strong>
+              Spintelės dalių savikaina ÷ {{ number(fpack_divisor) }}, taikant šias ribas.
+            {% endif %}
+            {{ help }}
+          </small>
           {% endfor %}
         </div>
-        <p><a href="#tariff-scope">Žiūrėti, kuriems tarifams taikomi pakeitimai</a></p>
         <p>Rezultatas · Excel su formulėmis ir pardavimo kainų palyginimas su V10.</p>
         <div class="scenario-actions">
           <button class="primary" type="submit" formaction="{{ url_for('start_job', action_key=scenario_action) }}" {% if not reference_matches or not input_ready %}disabled{% endif %}>Perskaičiuoti</button>
@@ -124,15 +140,15 @@
     </section>
   </div>
   <section class="panel" id="tariff-scope">
-    <h2>Kuriems V10 tarifams taikomi parametrai</h2>
-    <p>Rodomi kategorijų tarifai, kurių V10 reikšmė didesnė arba mažesnė už nulį. FPACK pakavimo darbo parametras taikomas FPACK pakavimo darbo skaičiavimui.</p>
+    <h2>Galiojantys V10 tarifai pagal kategoriją</h2>
+    <p>Sumos eurais prieš perskaičiavimą. Stulpelis nurodo, kuris scenarijaus parametras keičia tarifą. Rodomi tarifai su nenulinėmis sumomis.</p>
     {% if tariff_rows %}
     <div class="scenario-table" tabindex="0" role="region" aria-label="Verslo kategorijų tarifai pagal parametrą">
       <table>
         <thead><tr><th scope="col">Kategorija</th><th scope="col">Verslo kategorijų tarifai</th><th scope="col">Sandėliavimas</th><th scope="col">Spintelių surinkimas</th></tr></thead>
         <tbody>
         {% for row in tariff_rows %}
-        <tr><th scope="row">{{ row.code }} · {{ row.name }}</th><td>{{ row.business|join(', ') or '–' }}</td><td>{{ row.storage|join(', ') or '–' }}</td><td>{{ row.cabinet_assembly|join(', ') or '–' }}</td></tr>
+        <tr><th scope="row">{{ row.code }} · {{ row.name }}</th><td>{{ tariff_cell(row.business) }}</td><td>{{ tariff_cell(row.storage) }}</td><td>{{ tariff_cell(row.cabinet_assembly) }}</td></tr>
         {% endfor %}
         </tbody>
       </table>

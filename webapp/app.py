@@ -2458,15 +2458,22 @@ def pricing_scenario_page():
     reference_matches = bool(active and active["id"] == pricing_scenario.V10_REFERENCE_ID)
     source = STATE_DIR / pricing_scenario.TAMARA_INPUT_DIR
     changes_file = source / "Furnibox_2027_Tamara_component_changes.csv"
+    from reform_so_line_prices import ADJUSTMENT, FPACK_LABOUR_COST_DIVISOR, FPACK_LABOUR_MAX, FPACK_LABOUR_MIN
+
     rules_path = STATE_DIR / pricing_scenario.V10_RULES_PATH
+    v10_adjustment = None
+    v10_cabinet_assembly = None
     tariff_rows = []
     if rules_path.is_file():
         rules = json.loads(rules_path.read_text(encoding="utf-8"))
+        v10_adjustment = Decimal(str(rules.get("adjustment_rate", ADJUSTMENT))) * 100
         for category in rules["bom_category_rates"]:
+            if str(category["code"]) == pricing_scenario.CABINET_ASSEMBLY_CODE:
+                v10_cabinet_assembly = category["assembly"]
             groups = {"business": [], "storage": [], "cabinet_assembly": []}
             for field, label in pricing_scenario.TARIFF_LABELS.items():
                 if category[field]:
-                    groups[pricing_scenario.tariff_parameter(field, category["code"])].append(label)
+                    groups[pricing_scenario.tariff_parameter(field, category["code"])].append((label, category[field]))
             if any(groups.values()):
                 tariff_rows.append({"code": category["code"], "name": category["name"], **groups})
     changes = []
@@ -2497,6 +2504,11 @@ def pricing_scenario_page():
         tamara_source_name=pricing_scenario.TAMARA_SOURCE_NAME,
         tamara_source_available=(source / pricing_scenario.TAMARA_SOURCE_NAME).is_file(),
         tariff_rows=tariff_rows,
+        v10_adjustment=v10_adjustment,
+        v10_cabinet_assembly=v10_cabinet_assembly,
+        fpack_min=FPACK_LABOUR_MIN,
+        fpack_max=FPACK_LABOUR_MAX,
+        fpack_divisor=FPACK_LABOUR_COST_DIVISOR,
         total=len(changes),
         increased=sum(row["delta"] > 0 for row in changes),
         decreased=sum(row["delta"] < 0 for row in changes),
