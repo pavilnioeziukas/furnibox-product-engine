@@ -4,6 +4,7 @@
 <section class="section-head price-list-heading">
   <div><p class="eyebrow">Failų registras</p><h1>Aktualūs kainoraščiai</h1></div>
   <p>Originalūs failai saugomi nekeičiant jų struktūros.</p>
+  {% if scenario_enabled %}<a class="primary" href="{{ url_for('pricing_scenario_page') }}">Skaičiuoti naują kainoraštį</a>{% endif %}
 </section>
 
 <section class="panel price-list-upload-panel">

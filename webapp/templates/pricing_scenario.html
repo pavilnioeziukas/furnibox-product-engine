@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Naujas Reform kainoraštis · {{ product_engine.app_name }}{% endblock %}
+{% block content %}
+<style>
+  .scenario-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(295px, 1fr); gap: 20px; align-items: start; }
+  .scenario-page h1, .scenario-page h2 { margin: 0 0 .45rem; }
+  .scenario-page p { margin: .45rem 0 1rem; }
+  .scenario-base, .scenario-filters, .scenario-pagination, .scenario-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+  .scenario-base { justify-content: space-between; }
+  .scenario-filters { align-items: end; margin-bottom: 1rem; }
+  .scenario-fields, .scenario-fields label, .scenario-filters label { display: grid; gap: .35rem; }
+  .scenario-fields { gap: .85rem; margin-bottom: 1.15rem; }
+  .scenario-fields input { width: 100%; }
+  .scenario-page input, .scenario-page select { box-sizing: border-box; max-width: 100%; padding: 8px; border: 1px solid #bdc8c0; border-radius: 7px; background: white; color: var(--ink); }
+  .scenario-table { overflow-x: auto; }
+  .scenario-table table { min-width: 650px; }
+  .scenario-table td:not(:first-child) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .scenario-table td small { display: block; }
+  .scenario-pagination { margin-top: 1rem; }
+  .scenario-notice { background: #fff3da; padding: 12px; border-radius: 7px; }
+  @media (max-width: 980px) { .scenario-layout { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<div class="scenario-page">
+  <header class="page-head">
+    <div><h1>Naujas Reform kainoraštis</h1><p>Peržiūrėkite pirkimo kainų pokyčius, nustatykite tarifus ir perskaičiuokite kainoraščio projektą.</p></div>
+    <a href="{{ url_for('price_lists') }}">← Kainoraščių registras</a>
+  </header>
+
+  <section class="panel scenario-base">
+    <div>
+      <h2>Galiojantis kainoraštis</h2>
+      {% if reference_matches %}
+        <strong>V10 · {{ active.name }}</strong>
+        <p>Galioja nuo {{ active.effective_date }}</p>
+      {% elif active %}
+        <strong>{{ active.name }}</strong>
+        <p class="scenario-notice">Galiojantis failas skiriasi nuo V10, su kuriuo susietas šis skaičiavimas.</p>
+      {% else %}
+        <p class="scenario-notice">Registre nėra galiojančio V10 kainoraščio.</p>
+      {% endif %}
+    </div>
+    {% if active %}<a class="secondary" href="{{ url_for('download_price_list', item_id=active.id) }}">Atsisiųsti galiojantį Excel</a>{% endif %}
+  </section>
+
+  <div class="scenario-layout">
+    <section class="panel" id="purchase-changes">
+      <h2>Pirkimo kainų pokyčiai nuo V10</h2>
+      {% if input_ready %}
+      <p>2026-12-16 Tamaros įvestys. Skaičiavimui naudojama „Reform“ pirkimo kaina = „Furnibox“ kaina × „Reform“ koeficientas.</p>
+      <p><strong>{{ total }} pakeistos pozicijos</strong> · {{ increased }} pabrango · {{ decreased }} atpigo</p>
+      <form class="scenario-filters" action="{{ url_for('pricing_scenario_page') }}#purchase-changes">
+        <label>Komponento kodas <input type="search" name="q" value="{{ query }}" placeholder="Ieškoti pagal SKU"></label>
+        <label>„Reform“ kainos pokytis
+          <select name="direction">
+            <option value="">Visi</option>
+            <option value="up" {% if direction == 'up' %}selected{% endif %}>Pabrango</option>
+            <option value="down" {% if direction == 'down' %}selected{% endif %}>Atpigo</option>
+          </select>
+        </label>
+        <button class="secondary" type="submit">Filtruoti</button>
+        {% if query or direction %}<a href="{{ url_for('pricing_scenario_page') }}#purchase-changes">Išvalyti</a>{% endif %}
+      </form>
+      {% if rows %}
+      <div class="scenario-table" tabindex="0" role="region" aria-label="Komponentų pirkimo kainų pokyčiai">
+        <table>
+          <thead><tr><th scope="col">SKU</th><th scope="col">„Furnibox“ pirkimo kaina</th><th scope="col">„Reform“ koeficientas</th><th scope="col">„Reform“ pirkimo kaina</th><th scope="col">Pokytis</th></tr></thead>
+          <tbody>
+          {% for row in rows %}
+            <tr>
+              <th scope="row">{{ row['SKU'] }}</th>
+              {% for old, new, unit in [('V10 Furnibox price', 'New Furnibox price', ' €'), ('V10 factor', 'New factor', ''), ('V10 Reform input', 'New Reform input', ' €')] %}
+              <td><small class="muted">V10 {{ row[old]|replace('.', ',') }}{{ unit }}</small><strong>{{ row[new]|replace('.', ',') }}{{ unit }}</strong></td>
+              {% endfor %}
+              <td>{{ ('%+.4f'|format(row.delta))|replace('.', ',') }} €</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <nav class="scenario-pagination" aria-label="Pirkimo kainų pokyčių puslapiai">
+        <span>{{ first }}–{{ last }} iš {{ matching_count }}</span>
+        {% if page > 1 %}<a href="{{ url_for('pricing_scenario_page', q=query, direction=direction, page=page-1) }}#purchase-changes">Ankstesnis</a>{% endif %}
+        {% if page < pages %}<a href="{{ url_for('pricing_scenario_page', q=query, direction=direction, page=page+1) }}#purchase-changes">Kitas</a>{% endif %}
+      </nav>
+      {% else %}
+      <p>Pagal pasirinktą filtrą pozicijų nerasta.</p>
+      {% endif %}
+      {% else %}
+      <p class="scenario-notice">Tamaros skaičiavimo įvesties arba palyginimo failo nėra.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel" id="parameters">
+      <h2>Skaičiavimo parametrai</h2>
+      <form method="post" action="{{ url_for('save_pricing_scenario') }}">
+        <div class="scenario-fields">
+          {% for field, label, help in [
+            ('adjustment', 'Bendra BOM priedų korekcija', '0 % reiškia, kad bendra nuolaida netaikoma.'),
+            ('business', 'Verslo kategorijų tarifai ir spintelių surinkimas', 'Sandėliavimo tarifas nustatomas atskirai.'),
+            ('storage', 'Sandėliavimas', ''),
+            ('fpack', 'FPACK pakavimo darbas', '')
+          ] %}
+          <label for="scenario-{{ field }}">{{ label }} (%) 
+            <input id="scenario-{{ field }}" name="{{ field }}" type="number" step="0.01"
+                   min="-99.99" max="{{ 0 if field == 'adjustment' else 1000 }}" value="{{ scenario[field] }}"
+                   {% if help %}aria-describedby="help-{{ field }}"{% endif %} required>
+          </label>
+          {% if help %}<small id="help-{{ field }}" class="muted">{{ help }}</small>{% endif %}
+          {% endfor %}
+        </div>
+        <p>Rezultatas · Excel su formulėmis ir pardavimo kainų palyginimas su V10.</p>
+        <div class="scenario-actions">
+          <button class="primary" type="submit" formaction="{{ url_for('start_job', action_key=scenario_action) }}" {% if not reference_matches or not input_ready %}disabled{% endif %}>Perskaičiuoti</button>
+          <button class="secondary" type="submit">Išsaugoti parametrus</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

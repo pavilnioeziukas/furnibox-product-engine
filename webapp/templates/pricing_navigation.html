@@ -1,4 +1,4 @@
-{% set reform = request.blueprint == 'calculators' or request.endpoint in ['pricing_control', 'pricing_rules', 'purchase_pricing', 'preview_purchase_price_excel', 'apply_purchase_price_excel'] %}
+{% set reform = request.blueprint == 'calculators' or request.endpoint in ['pricing_control', 'pricing_rules', 'purchase_pricing', 'pricing_scenario_page', 'preview_purchase_price_excel', 'apply_purchase_price_excel'] %}
 {% if reform %}
 <section class="pricing-context pricing-context-reform" aria-label="Kainos Reform">
   <div><strong>Kainos Reform</strong><span>Pardavimo kainos klientui Reform</span></div>
@@ -15,6 +15,7 @@
  ('purchase_pricing','Pirkimo kainos',{})] %}
 <a href="{{ url_for(endpoint, **kwargs) }}">{{ label }}</a>
 {% endfor %}
+{% if scenario_enabled %}<a href="{{ url_for('pricing_scenario_page') }}"{% if request.endpoint == 'pricing_scenario_page' %} aria-current="page"{% endif %}>Naujas kainoraštis</a>{% endif %}
 </nav>
 {% elif request.blueprint in ['detail_calculators','furnibox_comparison'] %}
 <section class="pricing-context pricing-context-furnibox" aria-label="Kainos Furnibox">

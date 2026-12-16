@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import os
@@ -12,6 +13,7 @@ import sys
 import threading
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -607,7 +609,7 @@ def auth_enabled() -> bool:
 
 @app.context_processor
 def product_engine_context() -> dict[str, Any]:
-    return {"product_engine": SETTINGS, "bootstrap_manager_enabled": BOOTSTRAP_MANAGER_ENABLED}
+    return {"product_engine": SETTINGS, "bootstrap_manager_enabled": BOOTSTRAP_MANAGER_ENABLED, "scenario_enabled": pricing_scenario.enabled()}
 
 
 @app.before_request
@@ -2423,9 +2425,6 @@ def pricing_rules():
 
     return render_template(
         "pricing_rules.html",
-        scenario=pricing_scenario.read_settings(SHARED_DATA_DIR) if pricing_scenario.enabled() else None,
-        scenario_labels=pricing_scenario.LABELS,
-        scenario_action=pricing_scenario.ACTION,
         config=document,
         assignments=assignments,
         bom_counts=bom_counts,
@@ -2440,6 +2439,56 @@ def pricing_rules():
     )
 
 
+@app.get("/pricing-scenario")
+def pricing_scenario_page():
+    if not pricing_scenario.enabled():
+        abort(404)
+
+    active = price_list_summary()["active"]
+    reference_matches = bool(active and active["id"] == pricing_scenario.V10_REFERENCE_ID)
+    source = STATE_DIR / pricing_scenario.TAMARA_INPUT_DIR
+    changes_file = source / "Furnibox_2027_Tamara_component_changes.csv"
+    changes = []
+    input_ready = (source / "Tamara_component_prices.xlsx").is_file() and changes_file.is_file()
+    if input_ready:
+        with changes_file.open(encoding="utf-8-sig", newline="") as file:
+            for row in csv.DictReader(file):
+                delta = Decimal(row["New Reform input"]) - Decimal(row["V10 Reform input"])
+                changes.append({**row, "delta": delta})
+
+    query = request.args.get("q", "").strip()
+    direction = request.args.get("direction", "")
+    matching = [
+        row for row in changes
+        if query.casefold() in row["SKU"].casefold()
+        and (direction != "up" or row["delta"] > 0)
+        and (direction != "down" or row["delta"] < 0)
+    ]
+    page_size = 20
+    pages = max(1, (len(matching) + page_size - 1) // page_size)
+    page = max(1, min(pages, request.args.get("page", 1, type=int)))
+    start = (page - 1) * page_size
+    return render_template(
+        "pricing_scenario.html",
+        active=active,
+        reference_matches=reference_matches,
+        input_ready=input_ready,
+        total=len(changes),
+        increased=sum(row["delta"] > 0 for row in changes),
+        decreased=sum(row["delta"] < 0 for row in changes),
+        rows=matching[start:start + page_size],
+        matching_count=len(matching),
+        first=start + 1,
+        last=min(start + page_size, len(matching)),
+        query=query,
+        direction=direction,
+        page=page,
+        pages=pages,
+        scenario=pricing_scenario.read_settings(SHARED_DATA_DIR),
+        scenario_action=pricing_scenario.ACTION,
+    )
+
+
 @app.post("/pricing-rules/scenario")
 def save_pricing_scenario():
     if not pricing_scenario.enabled():
@@ -2449,7 +2498,8 @@ def save_pricing_scenario():
     except ValueError as error:
         abort(400, str(error))
     pricing_scenario.save_settings(SHARED_DATA_DIR, settings)
-    return redirect(url_for("pricing_rules") + "#pricing-scenario")
+    flash("Skaičiavimo parametrai išsaugoti.")
+    return redirect(url_for("pricing_scenario_page") + "#parameters")
 
 
 @app.post(

@@ -1,21 +1,6 @@
 {% extends "base.html" %}
 {% block title %}SO kainodaros taisyklės · {{ product_engine.app_name }}{% endblock %}
 {% block content %}
-{% if scenario is not none %}
-<section id="pricing-scenario" class="panel">
-  <h2>Naujas kainoraštis pagal V10 bazę</h2>
-  <p>Skaičiavimas naudoja Tamaros pirkimo kainas ir „Reform“ koeficientus. Rezultatuose pateikiamas Excel ir palyginimas su galiojančiu V10. Įsigaliojimo būsena ir Odoo duomenys keičiami atskirai.</p>
-  <form method="post" action="{{ url_for('save_pricing_scenario') }}">
-    {% for field, label in scenario_labels.items() %}
-    <label for="scenario-{{ field }}">{{ label }}</label>
-    <input id="scenario-{{ field }}" name="{{ field }}" type="number" step="0.01"
-           min="-99.99" max="{{ 0 if field == 'adjustment' else 1000 }}" value="{{ scenario[field] }}" required>
-    {% endfor %}
-    <button class="secondary" type="submit">Išsaugoti parametrus</button>
-    <button class="primary" type="submit" formaction="{{ url_for('start_job', action_key=scenario_action) }}">Perskaičiuoti</button>
-  </form>
-</section>
-{% endif %}
 <style>.table-wrap input,.table-wrap select{box-sizing:border-box;width:130px;border:1px solid #bdc8c0;border-radius:7px;padding:8px;color:var(--ink);background:#fff}.table-wrap td:nth-child(2) input,.table-wrap td:nth-child(3) input,.assignment-table select{width:210px}.assignment-table{max-height:460px;overflow:auto}.assignment-table table{min-width:620px}</style>
 <section class="page-head"><div><p class="eyebrow">Aplikacijos konfigūracija</p><h1>SO kainodaros taisyklės</h1></div><span class="state {{ 'ready' if configured else 'waiting' }}">{{ 'Sukonfigūruota' if configured else 'Reikia migracijos' }}</span></section>
 <p class="lead">SKU priskiriamas kategorijai, o tarifai keičiami vienoje kategorijos vietoje. Senas <code>map 1_MC_v3.xlsx</code> nėra vykdymo šaltinis.</p>

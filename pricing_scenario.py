@@ -15,6 +15,8 @@ from so_pricing_rules import ADDON_FIELDS
 from pricing_excel_formulas import add_price_formulas
 
 ACTION = "recalculate_pricing_scenario"
+V10_REFERENCE_ID = "7f736ea337c14dcfb0c8b995f925d056"
+TAMARA_INPUT_DIR = Path("v10-restoration/tamara-20261216")
 DEFAULTS = {"adjustment": 0, "business": 3.5, "storage": 5, "fpack": 3.5}
 LABELS = {
     "adjustment": "Bendra BOM priedų korekcija, %",
@@ -126,8 +128,8 @@ def main():
     state = args.state_dir
     root = state / "v10-restoration"
     profile = root / "branch-inputs"
-    reference = state / "price_lists/7f736ea337c14dcfb0c8b995f925d056_Reform_SO_Line_Prices_COMPLETE_ONLY_42_1.xlsx"
-    price_input = root / "tamara-20261216/Tamara_component_prices.xlsx"
+    reference = state / "price_lists" / f"{V10_REFERENCE_ID}_Reform_SO_Line_Prices_COMPLETE_ONLY_42_1.xlsx"
+    price_input = state / TAMARA_INPUT_DIR / "Tamara_component_prices.xlsx"
     paths = {
         "--historical-reference": reference,
         "--bom-input": state / "baseline-v10-verified/input-v10.xlsx",
