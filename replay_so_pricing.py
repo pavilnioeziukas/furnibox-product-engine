@@ -1,0 +1,105 @@
+"""Run historical SO pricing with an explicit reference tariff workbook."""
+import argparse
+import json
+import runpy
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from openpyxl import load_workbook
+
+import unified_calculator_pricing as calculator
+
+
+def load_reference(path, kits):
+    tariffs = {sku: [] for sku in kits}
+    packed_components = {}
+    workbook = load_workbook(path, read_only=True, data_only=True)
+    try:
+        for record in workbook["BOM CATEGORY BREAKDOWN"].iter_rows(min_row=2, values_only=True):
+            if record[0] in tariffs:
+                tariffs[record[0]].append(record)
+        for record in workbook["BOM COMPONENT COSTS"].iter_rows(min_row=2, values_only=True):
+            sku, _, _, component, _, quantity, *_ = record
+            if sku in tariffs and isinstance(component, str) and component.upper().endswith("-PP"):
+                if sku in packed_components or quantity != 1:
+                    raise ValueError(f"{sku}: expected one packed shelf in the reference")
+                packed_components[sku] = component
+    finally:
+        workbook.close()
+    if packed_components.keys() != tariffs.keys() or not all(tariffs.values()):
+        raise ValueError("Reference workbook is missing packed shelves or tariffs")
+    return tariffs, packed_components
+
+
+def standalone_quotes(registry):
+    quotes = dict(registry)
+    for sku, recipe in registry.items():
+        surcharges = recipe.get("parent_parts")
+        if "srew-shelf" in sku and sku.endswith("-pp") and surcharges and recipe["total"] is not None:
+            parts = recipe["parts"] + surcharges
+            quotes[sku] = dict(recipe, parts=parts, total=sum(amount for _, amount in parts),
+                               origin="Historical shelf quote: U + R + S")
+    return quotes
+
+
+def restore_kit(row, details, quotes, tariffs, packed_code, rate):
+    sku = row["sku"]
+    packed = quotes[calculator.key(packed_code)]
+    materials = row["component_details"]
+    shelf = [item for item in materials if calculator.key(item["component"]) == calculator.key(packed_code[:-3])]
+    if row["status"] != "COMPLETE" or len(shelf) != 1 or shelf[0]["total_qty"] != 1:
+        raise ValueError(f"{sku}: expected one unpacked shelf in calculated materials")
+    surcharge = sum(amount for _, amount in packed.get("parent_parts", []))
+    if surcharge <= 0 or abs(packed["total"] - shelf[0]["unit_price"] - surcharge) > 1e-8:
+        raise ValueError(f"{sku}: packed quote does not reconcile to the shelf and packaging")
+    shelf[0].update(level_ii=packed_code, component=packed_code, unit_price=packed["total"],
+                    line_cost=packed["total"], cost_source="Historical shelf quote: U + R + S",
+                    explanation="One shelf, including packaging and cardboard.")
+    if any(abs(rate - entry[14]) > 1e-8 for entry in tariffs):
+        raise ValueError(f"{sku}: reference and configured adjustment rates differ")
+    addons = tuple(sum(entry[index] for entry in tariffs) for index in range(7, 13))
+    cost = sum(material["line_cost"] for material in materials)
+    adjustment = sum(addons) * rate
+    row.update(cost=cost, addons=addons, adjustment=adjustment, adjustment_rate=rate,
+               final=cost + sum(addons) + adjustment)
+    details[:] = [entry for entry in details if entry["top"] != sku]
+    for entry in tariffs:
+        _, level, rule_sku, category_id, name, category, multiplier, *amounts = entry
+        rule = SimpleNamespace(sku=rule_sku, category_id=category_id, category_name=name, odoo_category=category)
+        details.append(dict(top=sku, level=level, rule=rule, multiplier=multiplier,
+                            addons=tuple(amounts[:6]), calculation="Historical reference category tariffs"))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--historical-reference", type=Path, required=True)
+    parser.add_argument("--shelf-kit", action="append", default=[])
+    parser.add_argument("--rules", type=Path, required=True)
+    options, engine_arguments = parser.parse_known_args()
+    tariffs, packed = load_reference(options.historical_reference, set(options.shelf_kit))
+    rate = float(json.loads(options.rules.read_text(encoding="utf-8"))["adjustment_rate"])
+    original_finish = calculator.finish
+
+    def finish(rows, details, registry, settings):
+        quotes = standalone_quotes(registry)
+        found = set()
+        for row in rows:
+            sku = row["sku"]
+            if sku in tariffs:
+                restore_kit(row, details, quotes, tariffs[sku], packed[sku], rate)
+                found.add(sku)
+        if found != tariffs.keys():
+            raise ValueError("Some requested shelf kits are absent from the calculated catalogue")
+        return original_finish(rows, details, quotes, settings)
+
+    engine = Path(__file__).with_name("reform_so_line_prices.py")
+    with patch.object(calculator, "finish", finish), patch.object(
+        sys, "argv", [str(engine), "--rules", str(options.rules), *engine_arguments]
+    ):
+        runpy.run_path(str(engine), run_name="__main__")
+
+
+if __name__ == "__main__":
+    main()
