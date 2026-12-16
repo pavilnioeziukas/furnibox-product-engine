@@ -17,10 +17,17 @@ from pricing_excel_formulas import add_price_formulas
 ACTION = "recalculate_pricing_scenario"
 V10_REFERENCE_ID = "7f736ea337c14dcfb0c8b995f925d056"
 TAMARA_INPUT_DIR = Path("v10-restoration/tamara-20261216")
-DEFAULTS = {"adjustment": 0, "business": 3.5, "storage": 5, "fpack": 3.5}
+TAMARA_SOURCE_NAME = "Furnibox_Tamara_Purchase_Prices_20261216.xlsx"
+V10_RULES_PATH = Path("v10-restoration/branch-inputs/rules.json")
+CABINET_ASSEMBLY_CODE = "12"
+DEFAULTS = {"adjustment": 0, "business": 3.5, "cabinet_assembly": 3.5, "storage": 5, "fpack": 3.5}
+TARIFF_LABELS = dict(zip(ADDON_FIELDS, (
+    "Surinkimas", "Sandėliavimas", "Pakavimas", "Dėjimas ant paletės", "Kita", "Antkainis",
+)))
 LABELS = {
     "adjustment": "Bendra BOM priedų korekcija, %",
-    "business": "Verslo kategorijų tarifų ir spintelių surinkimo pokytis, %",
+    "business": "Verslo kategorijų tarifų pokytis, %",
+    "cabinet_assembly": "Spintelių surinkimo pokytis, %",
     "storage": "Sandėliavimo tarifų pokytis, %",
     "fpack": "FPACK pakavimo darbo pokytis, %",
 }
@@ -34,7 +41,8 @@ def validate(values):
     result = {}
     for field in DEFAULTS:
         try:
-            number = Decimal(str(values[field]))
+            value = values.get(field, values.get("business")) if field == "cabinet_assembly" else values[field]
+            number = Decimal(str(value))
         except (InvalidOperation, KeyError) as error:
             raise ValueError(f"{LABELS[field]}: įveskite skaičių.") from error
         ceiling = 0 if field == "adjustment" else 1000
@@ -60,23 +68,37 @@ def factor(percent):
     return 1 + percent / 100
 
 
-def scale_addons(addons, settings):
-    return tuple(value * factor(settings["storage" if name == "storage" else "business"])
-                 for name, value in zip(ADDON_FIELDS, addons))
+def tariff_parameter(field, code):
+    if field == "storage":
+        return "storage"
+    if field == "assembly" and str(code) == CABINET_ASSEMBLY_CODE:
+        return "cabinet_assembly"
+    return "business"
+
+
+def scale_addons(addons, settings, code=None):
+    return tuple(value * factor(settings[tariff_parameter(field, code)])
+                 for field, value in zip(ADDON_FIELDS, addons))
 
 
 def scenario_rules(document, settings):
     document["adjustment_rate"] = settings["adjustment"] / 100
-    codes = {str(row["code"]) for row in document["bom_category_rates"]}
-    for row in document["bom_category_rates"]:
-        row.update(zip(ADDON_FIELDS, scale_addons([row[field] for field in ADDON_FIELDS], settings)))
+    rates = {str(row["code"]): row for row in document["bom_category_rates"]}
+    cabinet_assembly = rates.get(CABINET_ASSEMBLY_CODE, {}).get("assembly", 0)
+    for code, row in rates.items():
+        row.update(zip(ADDON_FIELDS, scale_addons([row[field] for field in ADDON_FIELDS], settings, code)))
     for row in document["bom_categories"]:
         if row.get("business_expression"):
             # The engine rebuilds these from the already scaled category rates.
             continue
         expression = str(row.get("source_category_id") or "")
-        if set(re.split(r"\s*\+\s*", expression)) <= codes:
-            row.update(zip(ADDON_FIELDS, scale_addons([row[field] for field in ADDON_FIELDS], settings)))
+        codes = re.split(r"\s*\+\s*", expression)
+        if set(codes) <= rates.keys():
+            row.update(zip(ADDON_FIELDS, scale_addons([row[field] for field in ADDON_FIELDS], settings, expression)))
+            if len(codes) > 1:
+                row["assembly"] += codes.count(CABINET_ASSEMBLY_CODE) * cabinet_assembly * (
+                    settings["cabinet_assembly"] - settings["business"]
+                ) / 100
     return document
 
 
@@ -142,7 +164,7 @@ def main():
     directory.mkdir(parents=True, exist_ok=True)
     parameters = directory / "Pricing_scenario_parameters.json"
     parameters.write_text(json.dumps(settings, indent=2), encoding="utf-8")
-    original_rules = json.loads((profile / "rules.json").read_text(encoding="utf-8"))
+    original_rules = json.loads((state / V10_RULES_PATH).read_text(encoding="utf-8"))
     rules = directory / "Reform_scenario_rules.json"
     rules.write_text(json.dumps(scenario_rules(original_rules, settings), ensure_ascii=False), encoding="utf-8")
     command = [sys.executable, "-u", str(Path(__file__).with_name("replay_so_pricing.py")),

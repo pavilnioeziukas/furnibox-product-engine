@@ -62,7 +62,7 @@ def restore_kit(row, details, quotes, tariffs, packed_code, rate, scenario=None)
                     explanation="One shelf, including packaging and cardboard.")
     if scenario is None and any(abs(rate - entry[14]) > 1e-8 for entry in tariffs):
         raise ValueError(f"{sku}: reference and configured adjustment rates differ")
-    lines = [(entry, scale_addons(entry[7:13], scenario)
+    lines = [(entry, scale_addons(entry[7:13], scenario, entry[3])
               if scenario is not None and entry[1] == "LEVEL I BOM" else entry[7:13])
              for entry in tariffs]
     addons = tuple(sum(values[index] for _, values in lines) for index in range(6))

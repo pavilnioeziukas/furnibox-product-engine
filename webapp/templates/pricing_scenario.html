@@ -45,8 +45,13 @@
   <div class="scenario-layout">
     <section class="panel" id="purchase-changes">
       <h2>Pirkimo kainų pokyčiai nuo V10</h2>
+      <p>{% if tamara_source_available %}
+        Originalus Tamaros failas · <a href="{{ url_for('download_scenario_tamara_source') }}" download>{{ tamara_source_name }}</a>
+      {% else %}
+        Originalaus Tamaros failo atsisiųsti negalima · {{ tamara_source_name }}
+      {% endif %}</p>
       {% if input_ready %}
-      <p>2026-12-16 Tamaros įvestys. Skaičiavimui naudojama „Reform“ pirkimo kaina = „Furnibox“ kaina × „Reform“ koeficientas.</p>
+      <p>Skaičiavimui naudojama „Reform“ pirkimo kaina = „Furnibox“ kaina × „Reform“ koeficientas.</p>
       <p><strong>{{ total }} pakeistos pozicijos</strong> · {{ increased }} pabrango · {{ decreased }} atpigo</p>
       <form class="scenario-filters" action="{{ url_for('pricing_scenario_page') }}#purchase-changes">
         <label>Komponento kodas <input type="search" name="q" value="{{ query }}" placeholder="Ieškoti pagal SKU"></label>
@@ -96,7 +101,8 @@
         <div class="scenario-fields">
           {% for field, label, help in [
             ('adjustment', 'Bendra BOM priedų korekcija', '0 % reiškia, kad bendra nuolaida netaikoma.'),
-            ('business', 'Verslo kategorijų tarifai ir spintelių surinkimas', 'Sandėliavimo tarifas nustatomas atskirai.'),
+            ('business', 'Verslo kategorijų tarifai', ''),
+            ('cabinet_assembly', 'Spintelių surinkimas', 'Taikoma kategorijos 12 (ASS PREPACK) surinkimo tarifui.'),
             ('storage', 'Sandėliavimas', ''),
             ('fpack', 'FPACK pakavimo darbas', '')
           ] %}
@@ -108,6 +114,7 @@
           {% if help %}<small id="help-{{ field }}" class="muted">{{ help }}</small>{% endif %}
           {% endfor %}
         </div>
+        <p><a href="#tariff-scope">Žiūrėti, kuriems tarifams taikomi pakeitimai</a></p>
         <p>Rezultatas · Excel su formulėmis ir pardavimo kainų palyginimas su V10.</p>
         <div class="scenario-actions">
           <button class="primary" type="submit" formaction="{{ url_for('start_job', action_key=scenario_action) }}" {% if not reference_matches or not input_ready %}disabled{% endif %}>Perskaičiuoti</button>
@@ -116,5 +123,23 @@
       </form>
     </section>
   </div>
+  <section class="panel" id="tariff-scope">
+    <h2>Kuriems V10 tarifams taikomi parametrai</h2>
+    <p>Rodomi kategorijų tarifai, kurių V10 reikšmė didesnė arba mažesnė už nulį. FPACK pakavimo darbo parametras taikomas FPACK pakavimo darbo skaičiavimui.</p>
+    {% if tariff_rows %}
+    <div class="scenario-table" tabindex="0" role="region" aria-label="Verslo kategorijų tarifai pagal parametrą">
+      <table>
+        <thead><tr><th scope="col">Kategorija</th><th scope="col">Verslo kategorijų tarifai</th><th scope="col">Sandėliavimas</th><th scope="col">Spintelių surinkimas</th></tr></thead>
+        <tbody>
+        {% for row in tariff_rows %}
+        <tr><th scope="row">{{ row.code }} · {{ row.name }}</th><td>{{ row.business|join(', ') or '–' }}</td><td>{{ row.storage|join(', ') or '–' }}</td><td>{{ row.cabinet_assembly|join(', ') or '–' }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p>V10 tarifų išklotinė nepasiekiama.</p>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}
