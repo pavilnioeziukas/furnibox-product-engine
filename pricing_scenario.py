@@ -1,0 +1,158 @@
+"""Prepare and run an isolated web pricing scenario from the verified V10 inputs."""
+import argparse
+import csv
+import json
+import os
+import re
+import subprocess
+import sys
+from uuid import uuid4
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from pathlib import Path
+
+from openpyxl import load_workbook
+from so_pricing_rules import ADDON_FIELDS
+
+ACTION = "recalculate_pricing_scenario"
+DEFAULTS = {"adjustment": 0, "business": 3.5, "storage": 5, "fpack": 3.5}
+LABELS = {
+    "adjustment": "Bendra BOM priedų korekcija, %",
+    "business": "Verslo kategorijų tarifų ir spintelių surinkimo pokytis, %",
+    "storage": "Sandėliavimo tarifų pokytis, %",
+    "fpack": "FPACK pakavimo darbo pokytis, %",
+}
+
+
+def enabled():
+    return os.getenv("RAILWAY_ENVIRONMENT_NAME") == "pricing-20270101"
+
+
+def validate(values):
+    result = {}
+    for field in DEFAULTS:
+        try:
+            number = Decimal(str(values[field]))
+        except (InvalidOperation, KeyError) as error:
+            raise ValueError(f"{LABELS[field]}: įveskite skaičių.") from error
+        ceiling = 0 if field == "adjustment" else 1000
+        if not number.is_finite() or not Decimal("-99.99") <= number <= ceiling:
+            raise ValueError(f"{LABELS[field]}: leistina nuo -99,99 iki {ceiling}.")
+        result[field] = float(number)
+    return result
+
+
+def read_settings(directory):
+    path = directory / "pricing_scenario.json"
+    return validate(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else DEFAULTS.copy()
+
+
+def save_settings(directory, settings):
+    path = directory / "pricing_scenario.json"
+    temporary = directory / f".pricing-scenario-{uuid4().hex}.tmp"
+    temporary.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    temporary.replace(path)
+
+
+def factor(percent):
+    return 1 + percent / 100
+
+
+def scale_addons(addons, settings):
+    return tuple(value * factor(settings["storage" if name == "storage" else "business"])
+                 for name, value in zip(ADDON_FIELDS, addons))
+
+
+def scenario_rules(document, settings):
+    document["adjustment_rate"] = settings["adjustment"] / 100
+    codes = {str(row["code"]) for row in document["bom_category_rates"]}
+    for row in document["bom_category_rates"]:
+        row.update(zip(ADDON_FIELDS, scale_addons([row[field] for field in ADDON_FIELDS], settings)))
+    for row in document["bom_categories"]:
+        if row.get("business_expression"):
+            # The engine rebuilds these from the already scaled category rates.
+            continue
+        expression = str(row.get("source_category_id") or "")
+        if set(re.split(r"\s*\+\s*", expression)) <= codes:
+            row.update(zip(ADDON_FIELDS, scale_addons([row[field] for field in ADDON_FIELDS], settings)))
+    return document
+
+
+def read_prices(path):
+    book = load_workbook(path, read_only=True, data_only=True)
+    try:
+        rows = book["SO LINE PRICES"].values
+        header = next(rows)
+        columns = [header.index(name) for name in ("SKU", "Final Reform SO Unit Price", "Status")]
+        result = {}
+        for row in rows:
+            sku, price, status = (row[index] for index in columns)
+            if not sku:
+                continue
+            if sku in result:
+                raise ValueError(f"Dubliuotas SKU: {sku}")
+            cents = Decimal(str(price)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if price is not None else None
+            result[sku] = (cents, status)
+        return result
+    finally:
+        book.close()
+
+
+def write_comparison(reference, result, destination):
+    before, after = read_prices(reference), read_prices(result)
+    with destination.open("w", encoding="utf-8-sig", newline="") as file:
+        writer = csv.writer(file, delimiter=";")
+        writer.writerow(["SKU", "V10 kaina", "Nauja kaina", "Pokytis EUR", "Pokytis %", "V10 būsena", "Nauja būsena"])
+        for sku in sorted(before.keys() | after.keys()):
+            old, old_status = before.get(sku, (None, None))
+            new, new_status = after.get(sku, (None, None))
+            if (old, old_status) == (new, new_status):
+                continue
+            delta = new - old if old is not None and new is not None else None
+            percent = round(delta / old * 100, 2) if delta is not None and old else None
+            writer.writerow([str(v).replace(".", ",") if isinstance(v, Decimal) else v
+                             for v in (sku, old, new, delta, percent, old_status, new_status)])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--settings", type=Path, required=True)
+    parser.add_argument("--state-dir", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args()
+    if not enabled():
+        parser.error("Scenarijus leidžiamas tik pricing-20270101 aplinkoje.")
+    settings = validate(json.loads(args.settings.read_text(encoding="utf-8")))
+    state = args.state_dir
+    root = state / "v10-restoration"
+    profile = root / "branch-inputs"
+    reference = state / "price_lists/7f736ea337c14dcfb0c8b995f925d056_Reform_SO_Line_Prices_COMPLETE_ONLY_42_1.xlsx"
+    price_input = root / "tamara-20261216/Tamara_component_prices.xlsx"
+    paths = {
+        "--historical-reference": reference,
+        "--bom-input": state / "baseline-v10-verified/input-v10.xlsx",
+        "--dataset": profile / "V10_pricing_dataset.json",
+        "--price-input": price_input,
+        "--production-bom-map": state / "output/production/Odoo_MAP.xlsx",
+        "--production-bom-scope": profile / "scope.json",
+    }
+    directory = args.output_dir
+    directory.mkdir(parents=True, exist_ok=True)
+    parameters = directory / "Pricing_scenario_parameters.json"
+    parameters.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    original_rules = json.loads((profile / "rules.json").read_text(encoding="utf-8"))
+    rules = directory / "Reform_scenario_rules.json"
+    rules.write_text(json.dumps(scenario_rules(original_rules, settings), ensure_ascii=False), encoding="utf-8")
+    command = [sys.executable, "-u", str(Path(__file__).with_name("replay_so_pricing.py")),
+               "--scenario-settings", str(parameters), "--rules", str(rules), "--output-dir", str(directory)]
+    for flag, value in paths.items():
+        command.extend((flag, str(value)))
+    for cabinet in (1, 2, 3):
+        for shelf in (20, 22):
+            command.extend(("--shelf-kit", f"EUB-C-CAB0{cabinet}-SLF0{shelf}"))
+    subprocess.run(command, check=True)
+    write_comparison(reference, directory / "Reform_SO_Line_Prices.xlsx",
+                     directory / "Reform_palyginimas_su_V10.csv")
+
+
+if __name__ == "__main__":
+    main()

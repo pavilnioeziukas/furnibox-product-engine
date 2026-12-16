@@ -59,6 +59,7 @@ from purchase_price_adjustments_import import (
 from webapp import pickc_zero_demand
 from webapp.invoice_delivery_check import invoice_check_status, set_invoice_check
 from webapp.product_engine import ProductEngineSettings, load_actions
+import pricing_scenario
 from pricing_table_view import snapshot as pricing_snapshot, summary as pricing_summary, steps as pricing_steps, ADDONS as TABLE_ADDONS
 from odoo_tools import OdooConfig
 from odoo_tools.bootstraps.sale_delivered_manual import (
@@ -566,6 +567,15 @@ ACTIONS = load_actions(
     enabled_actions=SETTINGS.enabled_actions,
     action_modules=SETTINGS.action_modules,
 )
+if pricing_scenario.enabled():
+    ACTIONS[pricing_scenario.ACTION] = {
+        "title": "Perskaičiuoti pagal V10 bazę",
+        "description": "Taiko Tamaros įvestis ir pasirinktus tarifus, pateikia Excel ir palyginimą su galiojančiu V10.",
+        "script": "pricing_scenario.py",
+        "requires_upload": False,
+        "collect_changed_outputs": False,
+        "args": ["--settings", "{upload}", "--state-dir", str(STATE_DIR), "--output-dir", "{output_dir}"],
+    }
 app.config['REPORT_ACTIONS'] = ACTIONS
 app.config['REPORT_PRICING_ENABLED'] = SETTINGS.show_pricing_nav
 
@@ -2413,6 +2423,9 @@ def pricing_rules():
 
     return render_template(
         "pricing_rules.html",
+        scenario=pricing_scenario.read_settings(SHARED_DATA_DIR) if pricing_scenario.enabled() else None,
+        scenario_labels=pricing_scenario.LABELS,
+        scenario_action=pricing_scenario.ACTION,
         config=document,
         assignments=assignments,
         bom_counts=bom_counts,
@@ -2425,6 +2438,18 @@ def pricing_rules():
             "",
         ).strip(),
     )
+
+
+@app.post("/pricing-rules/scenario")
+def save_pricing_scenario():
+    if not pricing_scenario.enabled():
+        abort(404)
+    try:
+        settings = pricing_scenario.validate(request.form)
+    except ValueError as error:
+        abort(400, str(error))
+    pricing_scenario.save_settings(SHARED_DATA_DIR, settings)
+    return redirect(url_for("pricing_rules") + "#pricing-scenario")
 
 
 @app.post(
@@ -3107,11 +3132,22 @@ def start_job(
         if preflight.get("action") != "furnibox_43_preflight" or preflight.get("status") != "PASS":
             abort(409, "ECO paketo sutikrinimas dar nepraėjo.")
 
+    scenario_settings = None
+    if action_key == pricing_scenario.ACTION:
+        if not pricing_scenario.enabled():
+            abort(404)
+        try:
+            scenario_settings = (
+                pricing_scenario.validate(request.form)
+                if request.form.get("adjustment") is not None
+                else pricing_scenario.read_settings(SHARED_DATA_DIR)
+            )
+        except ValueError as error:
+            abort(400, str(error))
+
     prune_completed_jobs()
 
-    upload_path = (
-        latest_upload()
-    )
+    upload_path = latest_upload() if scenario_settings is None else None
 
     if (
         action[
@@ -3187,6 +3223,10 @@ def start_job(
 
     try:
         job_dir.mkdir()
+        if scenario_settings is not None:
+            pricing_scenario.save_settings(SHARED_DATA_DIR, scenario_settings)
+            upload_path = job_dir / "pricing-scenario.json"
+            upload_path.write_text(json.dumps(scenario_settings, indent=2), encoding="utf-8")
         if package_data is not None:
             upload_path = job_dir / "eco-package.json"
             upload_path.write_bytes(package_data)
