@@ -12,6 +12,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 from so_pricing_rules import ADDON_FIELDS
+from pricing_excel_formulas import add_price_formulas
 
 ACTION = "recalculate_pricing_scenario"
 DEFAULTS = {"adjustment": 0, "business": 3.5, "storage": 5, "fpack": 3.5}
@@ -150,8 +151,9 @@ def main():
         for shelf in (20, 22):
             command.extend(("--shelf-kit", f"EUB-C-CAB0{cabinet}-SLF0{shelf}"))
     subprocess.run(command, check=True)
-    write_comparison(reference, directory / "Reform_SO_Line_Prices.xlsx",
-                     directory / "Reform_palyginimas_su_V10.csv")
+    result = directory / "Reform_SO_Line_Prices.xlsx"
+    write_comparison(reference, result, directory / "Reform_palyginimas_su_V10.csv")
+    print(f"Excel formulas written: {add_price_formulas(result)}")
 
 
 if __name__ == "__main__":
