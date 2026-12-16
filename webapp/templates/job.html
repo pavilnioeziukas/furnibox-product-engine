@@ -70,6 +70,9 @@
 
   <aside class="panel">
     <h2>Rezultatai</h2>
+    {% if scenario_enabled and job.action == "recalculate_pricing_scenario" and job.status == "PASS" %}
+    <p><a class="primary" href="{{ url_for('pricing_scenario_comparison', job_id=job.id) }}">Palyginti kainas su V10</a></p>
+    {% endif %}
     <div id="files">
       {% for file in job.files %}
       <a

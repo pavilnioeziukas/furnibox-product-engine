@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Naujas Reform kainoraštis ir V10 · {{ product_engine.app_name }}{% endblock %}
+{% macro amount(value, unit, signed=false) %}
+  {%- if value is none -%}–{% else %}{{ (('+' if signed and value > 0 else '') ~ ('%.2f'|format(value)))|replace('.', ',') }} {{ unit }}{% endif %}
+{%- endmacro %}
+{% block content %}
+<style>
+  .price-comparison-actions,.price-comparison-filters,.price-comparison-pages { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; }
+  .price-comparison-filters { align-items:end; margin:1.25rem 0; }
+  .price-comparison-filters label { display:grid; gap:.3rem; }
+  .price-comparison-filters input,.price-comparison-filters select { padding:8px; border:1px solid #bdc8c0; border-radius:7px; background:white; }
+  .price-comparison-table { overflow-x:auto; }
+  .price-comparison-table table { min-width:630px; }
+  .price-comparison-table th,.price-comparison-table td { white-space:nowrap; }
+  .price-comparison-table td { font-variant-numeric:tabular-nums; }
+  .price-comparison-pages { margin-top:1rem; }
+</style>
+<a href="{{ url_for('pricing_scenario_page') }}">← Skaičiavimo parametrai</a>
+<header class="page-head">
+  <div><h1>Naujas Reform kainoraštis ir V10</h1>
+  {% if job %}<p>Skaičiavimo projektas · <a href="{{ url_for('job_detail', job_id=job.id) }}">Paleidimas {{ job.id }}</a></p>{% endif %}</div>
+  {% if job %}
+  <div class="price-comparison-actions">
+    <a class="primary" href="{{ url_for('download', job_id=job.id, filename=workbook) }}">Atsisiųsti Excel su formulėmis</a>
+    <a href="{{ url_for('download', job_id=job.id, filename=comparison_file) }}">Atsisiųsti pokyčių CSV</a>
+  </div>
+  {% endif %}
+</header>
+<section class="panel">
+  {% if job %}
+  <p><strong>{{ total }} pozicijos</strong> · {{ increased }} pabrango · {{ decreased }} atpigo · {{ same }} nepasikeitė{% if other %} · {{ other }} kiti pokyčiai{% endif %}</p>
+  <form class="price-comparison-filters" method="get" action="{{ url_for('pricing_scenario_comparison', job_id=job.id) }}">
+    <label>SKU <input name="q" type="search" value="{{ query }}" placeholder="Ieškoti pagal prekės kodą"></label>
+    <label>Pokytis
+      <select name="direction">
+        {% for value, label in [('', 'Visos pozicijos'), ('up', 'Pabrango'), ('down', 'Atpigo'), ('same', 'Nepasikeitė'), ('other', 'Kiti pokyčiai')] %}
+        <option value="{{ value }}"{% if direction == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="secondary" type="submit">Filtruoti</button>
+    {% if query or direction %}<a href="{{ url_for('pricing_scenario_comparison', job_id=job.id) }}">Išvalyti</a>{% endif %}
+  </form>
+  {% if rows %}
+  <div class="price-comparison-table" tabindex="0" role="region" aria-label="Pardavimo kainų palyginimas pagal SKU">
+    <table>
+      <thead><tr><th scope="col">SKU</th><th scope="col">V10 kaina</th><th scope="col">Nauja kaina</th><th scope="col">Pokytis, €</th><th scope="col">Pokytis, %</th></tr></thead>
+      <tbody>
+      {% for sku, row, change in rows %}
+      <tr>
+        <th scope="row">{{ sku }}{% if row[4] != row[5] %}<br><small>{{ row[4] or '–' }} → {{ row[5] or '–' }}</small>{% endif %}</th>
+        <td>{{ amount(row[0], '€') }}</td><td><strong>{{ amount(row[1], '€') }}</strong></td>
+        <td>{{ amount(row[2], '€', true) }}</td><td>{{ amount(row[3], '%', true) }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <nav class="price-comparison-pages" aria-label="Palyginimo puslapiai">
+    <span>{{ first }}–{{ last }} iš {{ count }}</span>
+    {% if page > 1 %}<a href="{{ url_for('pricing_scenario_comparison', job_id=job.id, q=query, direction=direction, page=page-1) }}">Ankstesnis</a>{% endif %}
+    {% if page < pages %}<a href="{{ url_for('pricing_scenario_comparison', job_id=job.id, q=query, direction=direction, page=page+1) }}">Kitas</a>{% endif %}
+  </nav>
+  {% else %}<p>Pagal pasirinktą filtrą pozicijų nerasta.</p>{% endif %}
+  {% else %}<p>Dar nėra sėkmingai perskaičiuoto kainoraščio.</p>{% endif %}
+</section>
+{% endblock %}

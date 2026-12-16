@@ -16,6 +16,7 @@ from pricing_excel_formulas import add_price_formulas
 
 ACTION = "recalculate_pricing_scenario"
 V10_REFERENCE_ID = "7f736ea337c14dcfb0c8b995f925d056"
+V10_REFERENCE_PATH = Path("price_lists") / f"{V10_REFERENCE_ID}_Reform_SO_Line_Prices_COMPLETE_ONLY_42_1.xlsx"
 TAMARA_INPUT_DIR = Path("v10-restoration/tamara-20261216")
 TAMARA_SOURCE_NAME = "Furnibox_Tamara_Purchase_Prices_20261216.xlsx"
 V10_RULES_PATH = Path("v10-restoration/branch-inputs/rules.json")
@@ -150,7 +151,7 @@ def main():
     state = args.state_dir
     root = state / "v10-restoration"
     profile = root / "branch-inputs"
-    reference = state / "price_lists" / f"{V10_REFERENCE_ID}_Reform_SO_Line_Prices_COMPLETE_ONLY_42_1.xlsx"
+    reference = state / V10_REFERENCE_PATH
     price_input = state / TAMARA_INPUT_DIR / "Tamara_component_prices.xlsx"
     paths = {
         "--historical-reference": reference,

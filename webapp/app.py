@@ -2439,6 +2439,78 @@ def pricing_rules():
     )
 
 
+@app.get("/pricing-scenario/comparison", defaults={"job_id": None})
+@app.get("/pricing-scenario/comparison/<job_id>")
+def pricing_scenario_comparison(job_id):
+    if not pricing_scenario.enabled():
+        abort(404)
+
+    if job_id is None:
+        for job in list_jobs():
+            if (
+                job.get("action") == pricing_scenario.ACTION
+                and job.get("status") == "PASS"
+                and _job_file(job, "Reform_palyginimas_su_V10.csv")
+                and _job_file(job, "Reform_SO_Line_Prices.xlsx")
+            ):
+                return redirect(url_for("pricing_scenario_comparison", job_id=job["id"]))
+        return render_template("pricing_scenario_comparison.html", job=None)
+
+    job_dir = RUN_DIR / secure_filename(job_id)
+    if not (job_dir / "job.json").is_file() or job_dir.name != job_id:
+        abort(404)
+    job = read_job(job_dir)
+    if job.get("action") != pricing_scenario.ACTION or job.get("status") != "PASS":
+        abort(404)
+    comparison_file = _job_file(job, "Reform_palyginimas_su_V10.csv")
+    workbook = _job_file(job, "Reform_SO_Line_Prices.xlsx")
+    reference = STATE_DIR / pricing_scenario.V10_REFERENCE_PATH
+    if not comparison_file or not workbook or not reference.is_file():
+        abort(404, "Kainoraščio palyginimo failai nepasiekiami.")
+
+    def number(value):
+        return Decimal(value.replace(",", ".")) if value else None
+
+    # The export lists only differences. Restore equal rows from the exact V10 baseline.
+    entries = {
+        sku: (price, price, Decimal(0) if price is not None else None,
+              Decimal(0) if price else None, status, status)
+        for sku, (price, status) in pricing_scenario.read_prices(reference).items()
+    }
+    directions = {}
+    with comparison_file.open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.reader(file, delimiter=";")
+        next(reader)
+        for sku, old, new, delta, percent, old_status, new_status in reader:
+            change = number(delta)
+            entries[sku] = (number(old), number(new), change, number(percent), old_status, new_status)
+            directions[sku] = "up" if change and change > 0 else "down" if change and change < 0 else "other"
+
+    query = request.args.get("q", "").strip()
+    direction = request.args.get("direction", "")
+    matching = [
+        (sku, entries[sku], directions.get(sku, "same"))
+        for sku in sorted(entries, key=str.casefold)
+        if query.casefold() in sku.casefold()
+        and (not direction or directions.get(sku, "same") == direction)
+    ]
+    page_size = 40
+    pages = max(1, (len(matching) + page_size - 1) // page_size)
+    page = max(1, min(pages, request.args.get("page", 1, type=int)))
+    start = (page - 1) * page_size
+    return render_template(
+        "pricing_scenario_comparison.html", job=job, workbook=workbook.name,
+        comparison_file=comparison_file.name,
+        rows=matching[start:start + page_size], count=len(matching),
+        total=len(entries), same=len(entries) - len(directions),
+        increased=sum(value == "up" for value in directions.values()),
+        decreased=sum(value == "down" for value in directions.values()),
+        other=sum(value == "other" for value in directions.values()),
+        query=query, direction=direction, page=page, pages=pages,
+        first=start + 1, last=min(start + page_size, len(matching)),
+    )
+
+
 @app.get("/pricing-scenario/tamara-source")
 def download_scenario_tamara_source():
     if not pricing_scenario.enabled():
