@@ -1,7 +1,6 @@
 """Run historical SO pricing with an explicit reference tariff workbook."""
 import argparse
 import json
-import runpy
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,14 +8,17 @@ from unittest.mock import patch
 
 from openpyxl import load_workbook
 
+import reform_so_line_prices as engine
 import unified_calculator_pricing as calculator
 
 
 def load_reference(path, kits):
     tariffs = {sku: [] for sku in kits}
     packed_components = {}
+    catalogue = set()
     workbook = load_workbook(path, read_only=True, data_only=True)
     try:
+        catalogue = {calculator.key(row[0]) for row in workbook["SO LINE PRICES"].iter_rows(min_row=2, max_col=1, values_only=True) if row[0]}
         for record in workbook["BOM CATEGORY BREAKDOWN"].iter_rows(min_row=2, values_only=True):
             if record[0] in tariffs:
                 tariffs[record[0]].append(record)
@@ -30,7 +32,7 @@ def load_reference(path, kits):
         workbook.close()
     if packed_components.keys() != tariffs.keys() or not all(tariffs.values()):
         raise ValueError("Reference workbook is missing packed shelves or tariffs")
-    return tariffs, packed_components
+    return tariffs, packed_components, catalogue
 
 
 def standalone_quotes(registry):
@@ -78,7 +80,7 @@ def main():
     parser.add_argument("--shelf-kit", action="append", default=[])
     parser.add_argument("--rules", type=Path, required=True)
     options, engine_arguments = parser.parse_known_args()
-    tariffs, packed = load_reference(options.historical_reference, set(options.shelf_kit))
+    tariffs, packed, catalogue = load_reference(options.historical_reference, set(options.shelf_kit))
     rate = float(json.loads(options.rules.read_text(encoding="utf-8"))["adjustment_rate"])
     original_finish = calculator.finish
 
@@ -94,11 +96,17 @@ def main():
             raise ValueError("Some requested shelf kits are absent from the calculated catalogue")
         return original_finish(rows, details, quotes, settings)
 
-    engine = Path(__file__).with_name("reform_so_line_prices.py")
-    with patch.object(calculator, "finish", finish), patch.object(
-        sys, "argv", [str(engine), "--rules", str(options.rules), *engine_arguments]
+    # Apply lifecycle changes only when they were already reflected in this release.
+    archived = engine.TAMARA_ARCHIVED_PRICING_SKUS - catalogue
+    created = {sku: base for sku, base in engine.TAMARA_CREATED_A_PRICING_SKUS.items()
+               if calculator.key(sku) in catalogue}
+    with (
+        patch.object(engine, "TAMARA_ARCHIVED_PRICING_SKUS", archived),
+        patch.object(engine, "TAMARA_CREATED_A_PRICING_SKUS", created),
+        patch.object(calculator, "finish", finish),
+        patch.object(sys, "argv", [engine.__file__, "--rules", str(options.rules), *engine_arguments]),
     ):
-        runpy.run_path(str(engine), run_name="__main__")
+        engine.main()
 
 
 if __name__ == "__main__":
