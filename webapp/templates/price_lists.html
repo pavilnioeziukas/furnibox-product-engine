@@ -13,9 +13,9 @@
     <div class="price-list-summary-item current">
       <span class="state ready">Galioja</span>
       {% if summary.active %}
-        <strong>{{ price_lists.active.name }}</strong>
-        <span>Įsigaliojo {{ price_lists.active.effective_date }}</span>
-        <a href="{{ url_for('download_price_list', item_id=price_lists.active.id) }}">Atsisiųsti</a>
+        <strong>{{ summary.active.name }}</strong>
+        <span>Įsigaliojo {{ summary.active.effective_date }}</span>
+        <a href="{{ url_for('download_price_list', item_id=summary.active.id) }}">Atsisiųsti</a>
       {% else %}
         <strong>Galiojantis kainoraštis neįkeltas</strong>
         <span>Įkelkite galiojantį failą.</span>
@@ -23,10 +23,10 @@
     </div>
     <div class="price-list-summary-item pending">
       <span class="state waiting">Laukia patvirtinimo</span>
-      {% if price_lists.awaiting %}
-        <strong>{{ price_lists.awaiting[0].name }}</strong>
-        <span>Išsiųsta klientui: {{ price_lists.awaiting[0].sent_date or 'data nenurodyta' }}</span>
-        <a href="{{ url_for('download_price_list', item_id=price_lists.awaiting[0].id) }}">Atsisiųsti</a>
+      {% if summary.awaiting %}
+        <strong>{{ summary.awaiting[0].name }}</strong>
+        <span>Išsiųsta klientui: {{ summary.awaiting[0].sent_date or 'data nenurodyta' }}</span>
+        <a href="{{ url_for('download_price_list', item_id=summary.awaiting[0].id) }}">Atsisiųsti</a>
       {% else %}
         <strong>Nėra patvirtinimo laukiančio kainoraščio</strong>
         <span></span>
