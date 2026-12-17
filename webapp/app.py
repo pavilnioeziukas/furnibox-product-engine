@@ -781,7 +781,7 @@ def recover_interrupted_jobs() -> list[str]:
     return recovered
 
 
-def list_jobs() -> list[dict[str, Any]]:
+def list_jobs(action: str | None = None) -> list[dict[str, Any]]:
     jobs = []
 
     for job_dir in RUN_DIR.iterdir():
@@ -793,20 +793,17 @@ def list_jobs() -> list[dict[str, Any]]:
             ).exists()
         ):
             try:
-                jobs.append(
-                    read_job(job_dir)
-                )
+                job = read_job(job_dir)
+                if action is None or job.get("action") == action:
+                    jobs.append(job)
             except (
                 OSError,
                 json.JSONDecodeError,
             ):
                 continue
 
-    return sorted(
-        jobs,
-        key=lambda item: item["created_at"],
-        reverse=True,
-    )[:50]
+    jobs.sort(key=lambda item: item["created_at"], reverse=True)
+    return jobs[:50] if action is None else jobs
 
 
 def latest_upload() -> Path | None:
@@ -844,7 +841,10 @@ def prune_completed_jobs(keep_per_action: int = 2) -> list[str]:
             job = read_job(job_dir)
         except (OSError, json.JSONDecodeError):
             continue
-        grouped.setdefault(text := str(job.get("action") or "unknown"), []).append(
+        action = str(job.get("action") or "unknown")
+        if action == pricing_scenario.ACTION:
+            continue
+        grouped.setdefault(action, []).append(
             (str(job.get("created_at") or ""), job_dir)
         )
 
@@ -2446,10 +2446,9 @@ def pricing_scenario_comparison(job_id):
         abort(404)
 
     if job_id is None:
-        for job in list_jobs():
+        for job in list_jobs(pricing_scenario.ACTION):
             if (
-                job.get("action") == pricing_scenario.ACTION
-                and job.get("status") == "PASS"
+                job.get("status") == "PASS"
                 and _job_file(job, "Reform_palyginimas_su_V10.csv")
                 and _job_file(job, "Reform_SO_Line_Prices.xlsx")
             ):
@@ -2573,6 +2572,7 @@ def pricing_scenario_page():
         active=active,
         reference_matches=reference_matches,
         input_ready=input_ready,
+        history=list_jobs(pricing_scenario.ACTION),
         tamara_source_name=pricing_scenario.TAMARA_SOURCE_NAME,
         tamara_source_available=(source / pricing_scenario.TAMARA_SOURCE_NAME).is_file(),
         tariff_rows=tariff_rows,
