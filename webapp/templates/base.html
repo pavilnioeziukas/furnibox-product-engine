@@ -19,12 +19,7 @@
     <nav class="topnav">
       <a href="{{ url_for('index') }}">Veiksmai</a>
       <a href="{{ url_for('reports.index') }}" {% if request.blueprint in ['reports', 'sales_quantities'] %}aria-current="page"{% endif %}>Ataskaitos</a>
-      {% if product_engine.show_pricing_nav %}
-        <a href="{{ url_for('calculators.reform_home') }}" {% if request.blueprint == 'calculators' or request.endpoint in ['pricing_control', 'pricing_rules', 'purchase_pricing'] %}aria-current="page"{% endif %}>Kainos Reform</a>
-        <a href="{{ url_for('furnibox_comparison.index') }}" {% if request.blueprint in ['detail_calculators','furnibox_comparison'] %}aria-current="page"{% endif %}>Kainos Furnibox</a>
-      {% endif %}
-      <a href="{{ url_for('price_lists') }}">Kainoraščiai</a>
-      <a href="https://furnibox-pricing-20270101-pricing-20270101.up.railway.app/pricing-scenario">Kainodaros scenarijai</a>
+      <a href="{{ url_for('price_lists') }}" {% if request.endpoint == 'price_lists' or request.blueprint in ['calculators', 'detail_calculators', 'furnibox_comparison'] or request.endpoint in ['pricing_control', 'pricing_rules', 'purchase_pricing'] %}aria-current="page"{% endif %}>Kainoraščiai</a>
       {% if bootstrap_manager_enabled %}
         <a href="{{ url_for('bootstraps') }}">Bootstraps</a>
       {% endif %}

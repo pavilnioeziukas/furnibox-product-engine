@@ -2,10 +2,50 @@
 {% block title %}Kainoraščiai · {{ product_engine.app_name }}{% endblock %}
 {% block content %}
 <section class="section-head price-list-heading">
-  <div><p class="eyebrow">Failų registras</p><h1>Aktualūs kainoraščiai</h1></div>
-  <p>Originalūs failai saugomi nekeičiant jų struktūros.</p>
+  <div><h1>Kainoraščiai</h1></div>
 </section>
 
+<section class="price-list-overview panel">
+  <div class="panel-head">
+    <div><p class="eyebrow">Kainoraščiai</p><h2>Aktualūs kainoraščiai</h2></div>
+  </div>
+  <div class="price-list-summary">
+    <div class="price-list-summary-item current">
+      <span class="state ready">Galioja</span>
+      {% if summary.active %}
+        <strong>{{ price_lists.active.name }}</strong>
+        <span>Įsigaliojo {{ price_lists.active.effective_date }}</span>
+        <a href="{{ url_for('download_price_list', item_id=price_lists.active.id) }}">Atsisiųsti</a>
+      {% else %}
+        <strong>Galiojantis kainoraštis neįkeltas</strong>
+        <span>Įkelkite galiojantį failą.</span>
+      {% endif %}
+    </div>
+    <div class="price-list-summary-item pending">
+      <span class="state waiting">Laukia patvirtinimo</span>
+      {% if price_lists.awaiting %}
+        <strong>{{ price_lists.awaiting[0].name }}</strong>
+        <span>Išsiųsta klientui: {{ price_lists.awaiting[0].sent_date or 'data nenurodyta' }}</span>
+        <a href="{{ url_for('download_price_list', item_id=price_lists.awaiting[0].id) }}">Atsisiųsti</a>
+      {% else %}
+        <strong>Nėra patvirtinimo laukiančio kainoraščio</strong>
+        <span></span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+<section class="panel" aria-labelledby="pricing-tools">
+  <h2 id="pricing-tools">Kainodaros įrankiai</h2>
+  <div class="price-list-actions" style="display:flex;flex-wrap:wrap;gap:.75rem">
+    <a class="primary button-link" href="https://furnibox-pricing-20270101-pricing-20270101.up.railway.app/pricing-scenario">Kainodaros scenarijai ir istorija</a>
+    {% if product_engine.show_pricing_nav %}
+    <a class="secondary button-link" href="{{ url_for('calculators.reform_home') }}">Kainos Reform</a>
+    <a class="secondary button-link" href="{{ url_for('furnibox_comparison.index') }}">Kainos Furnibox</a>
+    <a class="secondary button-link" href="{{ url_for('pricing_control') }}">Reform kainų peržiūra</a>
+    <a class="secondary button-link" href="{{ url_for('purchase_pricing') }}">Pirkimo kainos ir Tamaros korekcijos</a>
+    {% endif %}
+  </div>
+</section>
 <section class="panel price-list-upload-panel">
   <div><p class="eyebrow">Naujas įrašas</p><h2>Įkelti kainoraštį</h2></div>
   <form class="price-list-form" method="post" enctype="multipart/form-data">

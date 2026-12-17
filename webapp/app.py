@@ -1294,13 +1294,12 @@ def index():
         dataset=latest_dataset(),
         auth_enabled=auth_enabled(),
         show_bom_workspace=SETTINGS.show_bom_workspace,
-        price_lists=price_list_summary(),
     )
 
 
 @app.get("/price-lists")
 def price_lists():
-    return render_template("price_lists.html", price_lists=list_price_lists())
+    return render_template("price_lists.html", price_lists=list_price_lists(), summary=price_list_summary())
 
 
 @app.post("/price-lists")

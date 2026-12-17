@@ -3,6 +3,28 @@ from flask import Blueprint, current_app, render_template
 
 reports = Blueprint('reports', __name__)
 
+# Based on the Furnibox Operations Intelligence navigation and live report routes.
+HELLOLEO_REPORTS = [
+    ("Užsakymai ir pristatymas", [
+        ("Order Fulfillment", "/order-fulfillment"),
+        ("Fulfillment Analytics", "/order-fulfillment-analytics"),
+        ("On-Time Delivery", "/on-time-delivery"),
+        ("Received Orders", "/received-orders"),
+        ("Order Buffer Board", "/order-buffer-board"),
+    ]),
+    ("Sandėlis", [
+        ("Sorting Report", "/sorting"),
+        ("Inventory by Supplier", "/inventory-supplier"),
+        ("Inventory Aging", "/inventory-aging"),
+    ]),
+    ("Gamyba ir našumas", [
+        ("Employee Productivity", "/employee-productivity"),
+        ("Productivity by Operation", "/employee-productivity-operations"),
+        ("Workload Analysis", "/employee-revenue"),
+        ("Work Center Analytics", "/workcenter-analytics"),
+    ]),
+]
+
 # Link to existing screens and action forms; opening the catalogue never starts a job.
 CATALOGUE = [
     ('Pardavimai', [
@@ -11,10 +33,7 @@ CATALOGUE = [
         ('SO komponentų rezervacijos', 'Gamybos komponentų poreikis, rezervuoti kiekiai ir trūkumai pagal SO.', 'index', 'so_reservation_audit', 'Generuojama ataskaita'),
     ]),
     ('Pirkimai ir kainos', [
-        ('Detalių kainų palyginimas', 'Reform pardavimo, Furnibox pirkimo ir apskaičiuotų Furnix kainų palyginimas. Galimas Excel eksportas.', 'furnibox_comparison.index', None, 'Kainų peržiūra'),
-        ('Reform kainų peržiūra', 'Reform kainodaros rezultatai, kainų šaltiniai ir skaičiavimo paaiškinimai.', 'pricing_control', None, 'Kainų peržiūra'),
         ('Paskutinės pirkimo kainos', 'Paskutinių faktinių pirkimo kainų failas Last_Purchase_Prices.xlsx.', 'index', 'purchase_prices', 'Generuojama ataskaita'),
-        ('Pirkimo kainos ir Tamaros korekcijos', 'Tamaros peržiūros failo paruošimo eiga, korekcijų įkėlimas ir pirkimo kainų parametrai.', 'purchase_pricing', None, 'Kainų valdymas'),
     ]),
     ('Sandėlis ir tiekimas', [
         ('SKU likučiai pagal lokaciją', 'Likučiai WH/Stock ir C/Stock bei paskutiniai faktiniai pirkimų gavimai.', 'index', 'stock_by_location', 'Generuojama ataskaita'),
@@ -32,15 +51,12 @@ CATALOGUE = [
 @reports.get('/reports')
 def index():
     actions = current_app.config.get('REPORT_ACTIONS', {})
-    pricing_enabled = current_app.config.get('REPORT_PRICING_ENABLED', True)
     groups = []
     for title, entries in CATALOGUE:
         cards = [dict(title=name, description=description, endpoint=endpoint,
                       action=action, kind=kind)
                  for name, description, endpoint, action, kind in entries
-                 if (not action or action in actions)
-                 and (pricing_enabled or endpoint not in
-                      {'furnibox_comparison.index', 'pricing_control', 'purchase_pricing'})]
+                 if not action or action in actions]
         if cards:
             groups.append(dict(title=title, cards=cards))
-    return render_template('reports.html', groups=groups)
+    return render_template('reports.html', groups=groups, helloleo_reports=HELLOLEO_REPORTS)
