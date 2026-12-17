@@ -81,13 +81,8 @@ def bundle_file(asset):
 
 
 def read_records(client, model, domain, options):
-    offset = options.pop("offset", None)
-    limit = options.pop("limit", None)
-    if offset is not None:
-        return client.execute(model, "search_read", [domain], {
-            **options, "limit": limit or PAGE_SIZE, "offset": offset,
-            "order": options.get("order") or "id asc",
-        })
+    if "offset" in options or "limit" in options:
+        return client.execute(model, "search_read", [domain], options)
 
     options.setdefault("order", "id asc")
     rows = []
