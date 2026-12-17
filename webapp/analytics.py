@@ -12,7 +12,7 @@ BUNDLE_HOST = "furnibox-analytics-preview.railway.internal"
 MODELS = frozenset({
     "account.move", "hr.employee", "mrp.bom", "mrp.bom.line", "mrp.production",
     "mrp.routing.workcenter", "mrp.workcenter.productivity", "mrp.workorder",
-    "product.supplierinfo", "res.partner", "res.users", "sale.order",
+    "product.product", "product.supplierinfo", "res.partner", "res.users", "sale.order",
     "sale.order.line", "stock.move", "stock.move.line", "stock.picking", "stock.quant", "stock.warehouse",
 })
 METHODS = frozenset({"search_read", "read_group"})
@@ -118,6 +118,8 @@ def read():
         return jsonify(error="Invalid analytics query."), 400
     if model == "res.users" and options["fields"] != ["id", "name"]:
         return jsonify(error="Invalid user fields."), 400
+    if model == "product.product" and (method != "search_read" or options["fields"] != ["id", "categ_id"]):
+        return jsonify(error="Invalid product fields."), 400
     for key, ceiling in (("limit", 10_000), ("offset", MAX_ROWS)):
         if key in options and (type(options[key]) is not int or not 0 <= options[key] <= ceiling):
             return jsonify(error="Invalid pagination."), 400
