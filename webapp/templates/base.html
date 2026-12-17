@@ -24,6 +24,7 @@
         <a href="{{ url_for('furnibox_comparison.index') }}" {% if request.blueprint in ['detail_calculators','furnibox_comparison'] %}aria-current="page"{% endif %}>Kainos Furnibox</a>
       {% endif %}
       <a href="{{ url_for('price_lists') }}">Kainoraščiai</a>
+      <a href="https://furnibox-pricing-20270101-pricing-20270101.up.railway.app/pricing-scenario">Kainodaros scenarijai</a>
       {% if bootstrap_manager_enabled %}
         <a href="{{ url_for('bootstraps') }}">Bootstraps</a>
       {% endif %}
