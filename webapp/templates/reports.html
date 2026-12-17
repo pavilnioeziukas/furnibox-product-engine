@@ -13,12 +13,12 @@
   <a class="back" href="{{ url_for('index', _anchor='recent-runs') }}">Anksčiau sugeneruotos ataskaitos ir failai →</a>
 </section>
 <section class="panel" aria-labelledby="helloleo-reports">
-  <div class="panel-head"><div><h2 id="helloleo-reports">Operacijų ataskaitos</h2><p class="muted">Interaktyvios „HelloLeo“ ataskaitos.</p></div><a class="secondary button-link" href="https://furnibox.helloleo.app/">Atidaryti rodiklių skydelį</a></div>
+  <div class="panel-head"><div><h2 id="helloleo-reports">Operacijų ataskaitos</h2><p class="muted">Užsakymų, sandėlio ir gamybos rodikliai iš Odoo.</p></div><a class="secondary button-link" href="{{ url_for('analytics.dashboard') }}">Atidaryti rodiklių skydelį</a></div>
   <div class="action-grid">
     {% for title, links in helloleo_reports %}
     <div>
       <h3>{{ title }}</h3>
-      <ul>{% for label, path in links %}<li><a href="https://furnibox.helloleo.app{{ path }}">{{ label }}</a></li>{% endfor %}</ul>
+      <ul>{% for label, path in links %}<li><a href="{{ url_for('analytics.dashboard', page=path[1:]) }}">{{ label }}</a></li>{% endfor %}</ul>
     </div>
     {% endfor %}
   </div>

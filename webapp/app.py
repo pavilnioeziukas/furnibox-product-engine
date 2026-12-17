@@ -135,6 +135,9 @@ app.config['REFORM_VERSION_REPORTS'] = STATE_DIR / 'version_reports'
 app.register_blueprint(versions)
 from webapp.reports import reports
 app.register_blueprint(reports)
+from webapp.analytics import analytics, configure_analytics
+configure_analytics(app, lambda: _bootstrap_config('production'), auth_enabled=lambda: auth_enabled())
+app.register_blueprint(analytics)
 from webapp.sales_quantities import sales_quantities
 app.register_blueprint(sales_quantities)
 from webapp.calculators import calculators
@@ -602,6 +605,8 @@ def product_engine_context() -> dict[str, Any]:
 
 @app.before_request
 def require_login():
+    if request.blueprint == "analytics":
+        return None
     if (
         request.endpoint
         in {
