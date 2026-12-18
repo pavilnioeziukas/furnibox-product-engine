@@ -2446,7 +2446,8 @@ def pricing_scenario_comparison(job_id):
         abort(404)
 
     if job_id is None:
-        for job in list_jobs(pricing_scenario.ACTION):
+        project, _ = selected_pricing_project(request.args.get("project"))
+        for job in pricing_project_history(project):
             if (
                 job.get("status") == "PASS"
                 and _job_file(job, "Reform_palyginimas_su_V10.csv")
@@ -2520,10 +2521,53 @@ def download_scenario_tamara_source():
     return send_file(path, as_attachment=True, download_name=path.name)
 
 
+def selected_pricing_project(project):
+    project = pricing_scenario.INITIAL_PROJECT if project is None else project
+    try:
+        return project, pricing_scenario.project_directory(SHARED_DATA_DIR, project)
+    except ValueError as error:
+        abort(400, str(error))
+    except FileNotFoundError:
+        abort(404, "Kainoraščio projektas nerastas.")
+
+
+def pricing_project_history(project):
+    history = []
+    for job in list_jobs(pricing_scenario.ACTION):
+        if (job.get("pricing_project") or pricing_scenario.INITIAL_PROJECT) != project:
+            continue
+        settings = job.get("scenario_parameters")
+        if settings is None:
+            try:
+                path = RUN_DIR / job["id"] / "pricing-scenario.json"
+                if not path.is_file():
+                    path = RUN_DIR / job["id"] / "files" / "Pricing_scenario_parameters.json"
+                settings = pricing_scenario.validate(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, ValueError):
+                settings = None
+        history.append(dict(job, scenario_parameters=settings))
+    return history
+
+
+@app.post("/pricing-scenario/projects")
+def create_pricing_project():
+    if not pricing_scenario.enabled():
+        abort(404)
+    project = request.form.get("effective_date", "")
+    try:
+        pricing_scenario.project_directory(SHARED_DATA_DIR, project, create=True)
+    except ValueError as error:
+        abort(400, str(error))
+    except FileExistsError:
+        flash("Šios datos kainoraščio projektas jau yra.")
+    return redirect(url_for("pricing_scenario_page", project=project))
+
+
 @app.get("/pricing-scenario")
 def pricing_scenario_page():
     if not pricing_scenario.enabled():
         abort(404)
+    project, project_dir = selected_pricing_project(request.args.get("project"))
 
     active = price_list_summary()["active"]
     reference_matches = bool(active and active["id"] == pricing_scenario.V10_REFERENCE_ID)
@@ -2572,7 +2616,9 @@ def pricing_scenario_page():
         active=active,
         reference_matches=reference_matches,
         input_ready=input_ready,
-        history=list_jobs(pricing_scenario.ACTION),
+        history=pricing_project_history(project),
+        project=project,
+        projects=pricing_scenario.project_dates(SHARED_DATA_DIR),
         tamara_source_name=pricing_scenario.TAMARA_SOURCE_NAME,
         tamara_source_available=(source / pricing_scenario.TAMARA_SOURCE_NAME).is_file(),
         tariff_rows=tariff_rows,
@@ -2592,7 +2638,7 @@ def pricing_scenario_page():
         direction=direction,
         page=page,
         pages=pages,
-        scenario=pricing_scenario.read_settings(SHARED_DATA_DIR),
+        scenario=pricing_scenario.read_settings(project_dir),
         scenario_action=pricing_scenario.ACTION,
     )
 
@@ -2601,13 +2647,14 @@ def pricing_scenario_page():
 def save_pricing_scenario():
     if not pricing_scenario.enabled():
         abort(404)
+    project, project_dir = selected_pricing_project(request.form.get("project"))
     try:
         settings = pricing_scenario.validate(request.form)
     except ValueError as error:
         abort(400, str(error))
-    pricing_scenario.save_settings(SHARED_DATA_DIR, settings)
+    pricing_scenario.save_settings(project_dir, settings)
     flash("Skaičiavimo parametrai išsaugoti.")
-    return redirect(url_for("pricing_scenario_page") + "#parameters")
+    return redirect(url_for("pricing_scenario_page", project=project) + "#parameters")
 
 
 @app.post(
@@ -3291,14 +3338,16 @@ def start_job(
             abort(409, "ECO paketo sutikrinimas dar nepraėjo.")
 
     scenario_settings = None
+    pricing_project = None
     if action_key == pricing_scenario.ACTION:
         if not pricing_scenario.enabled():
             abort(404)
+        pricing_project, project_dir = selected_pricing_project(request.form.get("project"))
         try:
             scenario_settings = (
                 pricing_scenario.validate(request.form)
                 if request.form.get("adjustment") is not None
-                else pricing_scenario.read_settings(SHARED_DATA_DIR)
+                else pricing_scenario.read_settings(project_dir)
             )
         except ValueError as error:
             abort(400, str(error))
@@ -3382,7 +3431,7 @@ def start_job(
     try:
         job_dir.mkdir()
         if scenario_settings is not None:
-            pricing_scenario.save_settings(SHARED_DATA_DIR, scenario_settings)
+            pricing_scenario.save_settings(project_dir, scenario_settings)
             upload_path = job_dir / "pricing-scenario.json"
             upload_path.write_text(json.dumps(scenario_settings, indent=2), encoding="utf-8")
         if package_data is not None:
@@ -3396,6 +3445,8 @@ def start_job(
     write_job(
         job_dir,
         {
+            **({"pricing_project": pricing_project, "scenario_parameters": scenario_settings}
+               if pricing_project else {}),
             "id": job_id,
             "action": action_key,
             "title": action["title"],

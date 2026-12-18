@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 from uuid import uuid4
+from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from openpyxl import load_workbook
 from so_pricing_rules import ADDON_FIELDS, load_config
 from pricing_excel_formulas import add_price_formulas
 
+INITIAL_PROJECT = "2027-01-01"
 ACTION = "recalculate_pricing_scenario"
 V10_REFERENCE_ID = "7f736ea337c14dcfb0c8b995f925d056"
 V10_REFERENCE_PATH = Path("price_lists") / f"{V10_REFERENCE_ID}_Reform_SO_Line_Prices_COMPLETE_ONLY_42_1.xlsx"
@@ -21,7 +23,7 @@ TAMARA_INPUT_DIR = Path("v10-restoration/tamara-20261216")
 TAMARA_SOURCE_NAME = "Furnibox_Tamara_Purchase_Prices_20261216.xlsx"
 V10_RULES_PATH = Path("v10-restoration/branch-inputs/rules.json")
 CABINET_ASSEMBLY_CODE = "12"
-DEFAULTS = {"adjustment": 0, "business": 3.5, "cabinet_assembly": 3.5, "storage": 5, "fpack": 3.5}
+DEFAULTS = {"adjustment": 0, "business": 3.5, "cabinet_assembly": 3.5, "storage": 0.5, "fpack": 3.5}
 TARIFF_LABELS = dict(zip(ADDON_FIELDS, (
     "Surinkimas", "Sandėliavimas", "Pakavimas", "Dėjimas ant paletės", "Kita", "Antkainis",
 )))
@@ -53,12 +55,34 @@ def validate(values):
     return result
 
 
+def project_directory(directory, project, *, create=False):
+    try:
+        if date.fromisoformat(project).isoformat() != project:
+            raise ValueError
+    except (TypeError, ValueError):
+        raise ValueError("Nurodykite kainoraščio datą formatu YYYY-MM-DD.") from None
+    path = directory / "pricing-projects" / project
+    if create:
+        if project == INITIAL_PROJECT:
+            raise FileExistsError(project)
+        path.mkdir(parents=True, exist_ok=False)
+    elif project != INITIAL_PROJECT and not path.is_dir():
+        raise FileNotFoundError(project)
+    return path
+
+
+def project_dates(directory):
+    root = directory / "pricing-projects"
+    return sorted({INITIAL_PROJECT, *(path.name for path in root.glob("????-??-??") if path.is_dir())}, reverse=True)
+
+
 def read_settings(directory):
     path = directory / "pricing_scenario.json"
     return validate(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else DEFAULTS.copy()
 
 
 def save_settings(directory, settings):
+    directory.mkdir(parents=True, exist_ok=True)
     path = directory / "pricing_scenario.json"
     temporary = directory / f".pricing-scenario-{uuid4().hex}.tmp"
     temporary.write_text(json.dumps(settings, indent=2), encoding="utf-8")

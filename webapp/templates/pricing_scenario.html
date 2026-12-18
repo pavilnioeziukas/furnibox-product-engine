@@ -26,10 +26,24 @@
 </style>
 <div class="scenario-page">
   <header class="page-head">
-    <div><h1>Naujas Reform kainoraštis</h1><p>Peržiūrėkite pirkimo kainų pokyčius, nustatykite tarifus ir perskaičiuokite kainoraščio projektą.</p></div>
-    <div class="scenario-actions"><a href="#history">Skaičiavimų istorija</a><a class="primary" href="{{ url_for('pricing_scenario_comparison') }}">Palyginti su V10</a><a href="{{ url_for('price_lists') }}">← Kainoraščių registras</a></div>
+    <div><h1>„Reform“ kainoraštis · {{ project }}</h1><p>Peržiūrėkite pirkimo kainų pokyčius, nustatykite tarifus ir perskaičiuokite kainoraščio projektą.</p></div>
+    <div class="scenario-actions"><a href="#history">Skaičiavimų istorija</a><a class="primary" href="{{ url_for('pricing_scenario_comparison', project=project) }}">Palyginti su V10</a><a href="{{ url_for('price_lists') }}">← Kainoraščių registras</a></div>
   </header>
 
+  <section class="panel scenario-base" aria-label="Kainoraščių projektai">
+    <form class="scenario-actions" method="get" action="{{ url_for('pricing_scenario_page') }}">
+      <label for="pricing-project">Kainoraščio projektas</label>
+      <select id="pricing-project" name="project">
+        {% for item in projects %}<option value="{{ item }}" {% if item == project %}selected{% endif %}>{{ item }}</option>{% endfor %}
+      </select>
+      <button class="secondary" type="submit">Atverti</button>
+    </form>
+    <form class="scenario-actions" method="post" action="{{ url_for('create_pricing_project') }}">
+      <label for="effective-date">Naujo kainoraščio data</label>
+      <input id="effective-date" name="effective_date" type="date" required>
+      <button class="primary" type="submit">Pradėti naujo kainoraščio skaičiavimą</button>
+    </form>
+  </section>
   <section class="panel scenario-base">
     <div>
       <h2>Galiojantis kainoraštis</h2>
@@ -57,7 +71,8 @@
       {% if input_ready %}
       <p>Skaičiavimui naudojama „Reform“ pirkimo kaina = „Furnibox“ kaina × „Reform“ koeficientas.</p>
       <p><strong>{{ total }} pakeistos pozicijos</strong> · {{ increased }} pabrango · {{ decreased }} atpigo</p>
-      <form class="scenario-filters" action="{{ url_for('pricing_scenario_page') }}#purchase-changes">
+      <form class="scenario-filters" action="{{ url_for('pricing_scenario_page', project=project) }}#purchase-changes">
+        <input type="hidden" name="project" value="{{ project }}">
         <label>Komponento kodas <input type="search" name="q" value="{{ query }}" placeholder="Ieškoti pagal SKU"></label>
         <label>„Reform“ kainos pokytis
           <select name="direction">
@@ -88,7 +103,7 @@
       </div>
       <nav class="scenario-pagination" aria-label="Pirkimo kainų pokyčių puslapiai">
         <span>{{ first }}–{{ last }} iš {{ matching_count }}</span>
-        {% if page > 1 %}<a href="{{ url_for('pricing_scenario_page', q=query, direction=direction, page=page-1) }}#purchase-changes">Ankstesnis</a>{% endif %}
+        {% if page > 1 %}<a href="{{ url_for('pricing_scenario_page', project=project, q=query, direction=direction, page=page-1) }}#purchase-changes">Ankstesnis</a>{% endif %}
         {% if page < pages %}<a href="{{ url_for('pricing_scenario_page', q=query, direction=direction, page=page+1) }}#purchase-changes">Kitas</a>{% endif %}
       </nav>
       {% else %}
@@ -101,8 +116,10 @@
 
     <section class="panel" id="parameters">
       <h2>Skaičiavimo parametrai</h2>
+      <p>Paslaugų tarifas taikomas surinkimui, pakavimui, dėjimui ant paletės, kitoms tarifų dedamosioms ir tarifiniam antkainiui. Spintelių surinkimui, FPACK darbui ir sandėliavimui taikomi jų atskiri parametrai.</p>
       <p class="muted">Laukeliuose įrašykite planuojamą korekciją procentais. V10 reikšmės pateiktos po laukeliais.</p>
       <form method="post" action="{{ url_for('save_pricing_scenario') }}">
+        <input type="hidden" name="project" value="{{ project }}">
         <div class="scenario-fields">
           {% for field, label, help in [
             ('adjustment', 'Bendra BOM priedų korekcija', '0 % reiškia, kad bendra nuolaida netaikoma.'),
@@ -162,13 +179,19 @@
     {% if history %}
     <div class="scenario-table" tabindex="0" role="region" aria-label="Kainoraščio skaičiavimų istorija">
       <table>
-        <thead><tr><th scope="col">Paleidimas</th><th scope="col">Data (UTC)</th><th scope="col">Būsena</th><th scope="col">Rezultatai</th></tr></thead>
+        <thead><tr><th scope="col">Paleidimas</th><th scope="col">Data (UTC)</th><th scope="col">Būsena</th><th scope="col">Naudoti parametrai</th><th scope="col">Rezultatai</th></tr></thead>
         <tbody>
         {% for run in history %}
         <tr>
           <th scope="row"><a href="{{ url_for('job_detail', job_id=run.id) }}">{{ run.id }}</a></th>
           <td><time datetime="{{ run.created_at }}">{{ run.created_at[:16]|replace('T', ' ') }}</time></td>
           <td>{{ run.status }}</td>
+          <td>{% if run.scenario_parameters %}
+            {% set params = run.scenario_parameters %}
+            Paslaugos {{ number(params.business) }} %, sandėliavimas {{ number(params.storage) }} %,
+            spintelių surinkimas {{ number(params.cabinet_assembly) }} %, FPACK {{ number(params.fpack) }} %,
+            BOM korekcija {{ number(params.adjustment) }} %
+          {% else %}Parametrų kopijos nėra{% endif %}</td>
           <td>
             {% set files = run.files|default([])|map(attribute='name')|list %}
             {% if run.status == 'PASS' and 'Reform_palyginimas_su_V10.csv' in files and 'Reform_SO_Line_Prices.xlsx' in files %}
