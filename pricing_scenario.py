@@ -11,7 +11,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
 from openpyxl import load_workbook
-from so_pricing_rules import ADDON_FIELDS
+from so_pricing_rules import ADDON_FIELDS, load_config
 from pricing_excel_formulas import add_price_formulas
 
 ACTION = "recalculate_pricing_scenario"
@@ -94,12 +94,12 @@ def scenario_rules(document, settings):
             continue
         expression = str(row.get("source_category_id") or "")
         codes = re.split(r"\s*\+\s*", expression)
-        if set(codes) <= rates.keys():
-            row.update(zip(ADDON_FIELDS, scale_addons([row[field] for field in ADDON_FIELDS], settings, expression)))
-            if len(codes) > 1:
-                row["assembly"] += codes.count(CABINET_ASSEMBLY_CODE) * cabinet_assembly * (
-                    settings["cabinet_assembly"] - settings["business"]
-                ) / 100
+        # Direct BOM and normalized C1–C12 component rates both need scaling.
+        row.update(zip(ADDON_FIELDS, scale_addons([row[field] for field in ADDON_FIELDS], settings, expression)))
+        if len(codes) > 1 and set(codes) <= rates.keys():
+            row["assembly"] += codes.count(CABINET_ASSEMBLY_CODE) * cabinet_assembly * (
+                settings["cabinet_assembly"] - settings["business"]
+            ) / 100
     return document
 
 
@@ -165,7 +165,7 @@ def main():
     directory.mkdir(parents=True, exist_ok=True)
     parameters = directory / "Pricing_scenario_parameters.json"
     parameters.write_text(json.dumps(settings, indent=2), encoding="utf-8")
-    original_rules = json.loads((state / V10_RULES_PATH).read_text(encoding="utf-8"))
+    original_rules = load_config(state / V10_RULES_PATH)
     rules = directory / "Reform_scenario_rules.json"
     rules.write_text(json.dumps(scenario_rules(original_rules, settings), ensure_ascii=False), encoding="utf-8")
     command = [sys.executable, "-u", str(Path(__file__).with_name("replay_so_pricing.py")),
