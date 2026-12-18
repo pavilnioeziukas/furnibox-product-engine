@@ -116,16 +116,16 @@
 
     <section class="panel" id="parameters">
       <h2>Skaičiavimo parametrai</h2>
-      <p>Paslaugų tarifas taikomas surinkimui, pakavimui, dėjimui ant paletės, kitoms tarifų dedamosioms ir tarifiniam antkainiui. Spintelių surinkimui, FPACK darbui ir sandėliavimui taikomi jų atskiri parametrai.</p>
+
       <p class="muted">Laukeliuose įrašykite planuojamą korekciją procentais. V10 reikšmės pateiktos po laukeliais.</p>
       <form method="post" action="{{ url_for('save_pricing_scenario') }}">
         <input type="hidden" name="project" value="{{ project }}">
         <div class="scenario-fields">
           {% for field, label, help in [
-            ('adjustment', 'Bendra BOM priedų korekcija', '0 % reiškia, kad bendra nuolaida netaikoma.'),
-            ('business', 'Verslo kategorijų tarifai', ''),
+            ('adjustment', 'Nuolaida nuo „Furnibox“ BOM priedų', '2027 m. reikšmė 0 % panaikina bendrą nuolaidą.'),
+            ('business', 'Mūsų paslaugų ir kitų BOM tarifų pokytis', ''),
             ('cabinet_assembly', 'Spintelių surinkimas', 'Taikoma kategorijos 12 (ASS PREPACK) surinkimo tarifui.'),
-            ('storage', 'Sandėliavimas', ''),
+            ('storage', 'Sandėliavimo tarifo pokytis', ''),
             ('fpack', 'FPACK pakavimo darbas', '')
           ] %}
           <label for="scenario-{{ field }}">{{ label }} (%) 
@@ -133,19 +133,33 @@
                    min="-99.99" max="{{ 0 if field == 'adjustment' else 1000 }}" value="{{ scenario[field] }}"
                    aria-describedby="help-{{ field }}" required>
           </label>
-          <small id="help-{{ field }}" class="muted">
+          <div id="help-{{ field }}" class="muted" style="font-size:.875rem">
             {% if field == 'adjustment' and v10_adjustment is not none %}
-              <strong>V10 · {{ number(v10_adjustment) }} %.</strong>
+              <strong>V10 nuo 2026-11-01 · {{ number(v10_adjustment) }} %.</strong>
+              V10 sudėdavo surinkimo, sandėliavimo, pakavimo, dėjimo ant paletės,
+              „Kita“ ir tarifinio antkainio sumas. Nuolaidą skaičiuodavo nuo šios BOM priedų sumos.
+              HRD002 nuolaida buvo 1,36 € × −7 % = −0,0952 €.
             {% elif field == 'cabinet_assembly' and v10_cabinet_assembly is not none %}
               <strong>V10 · {{ number(v10_cabinet_assembly) }} €.</strong>
-            {% elif field == 'business' or field == 'storage' %}
+            {% elif field == 'business' %}
+              <span>Šis laukas keičia šias skaičiuoklės dedamąsias.</span>
+              <ul>
+                <li>Surinkimas (Assembly)</li>
+                <li>Pakavimas (Packaging)</li>
+                <li>Dėjimas ant paletės (Put on pallet)</li>
+                <li>Kiti tarifiniai priedai (Other)</li>
+                <li>Tarifinis antkainis eurais (Markup)</li>
+              </ul>
+              <span>Spintelių surinkimui, FPACK pakavimo darbui ir sandėliavimui skirti atskiri laukai.</span>
+              <a href="#tariff-scope">Žiūrėti V10 tarifus pagal kategoriją</a>
+            {% elif field == 'storage' %}
               <a href="#tariff-scope">Žiūrėti galiojančias V10 sumas pagal kategoriją</a>
             {% elif field == 'fpack' %}
               <strong>V10 · {{ number(fpack_min) }}–{{ number(fpack_max) }} €.</strong>
               Spintelės dalių savikaina ÷ {{ number(fpack_divisor) }}, taikant šias ribas.
             {% endif %}
             {{ help }}
-          </small>
+          </div>
           {% endfor %}
         </div>
         <p>Rezultatas · Excel su formulėmis ir pardavimo kainų palyginimas su V10.</p>
@@ -160,7 +174,7 @@
     <h2>Galiojantys V10 tarifai pagal kategoriją</h2>
     <p>Sumos eurais prieš perskaičiavimą. Stulpelis nurodo, kuris scenarijaus parametras keičia tarifą. Rodomi tarifai su nenulinėmis sumomis.</p>
     {% if tariff_rows %}
-    <div class="scenario-table" tabindex="0" role="region" aria-label="Verslo kategorijų tarifai pagal parametrą">
+    <div class="scenario-table" tabindex="0" role="region" aria-label="Paslaugų ir kiti BOM tarifai pagal parametrą">
       <table>
         <thead><tr><th scope="col">Kategorija</th><th scope="col">Verslo kategorijų tarifai</th><th scope="col">Sandėliavimas</th><th scope="col">Spintelių surinkimas</th></tr></thead>
         <tbody>
