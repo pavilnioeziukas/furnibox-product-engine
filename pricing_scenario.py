@@ -14,6 +14,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 from so_pricing_rules import ADDON_FIELDS, load_config
 from pricing_excel_formulas import add_price_formulas
+from pricing_excel_source_trace import add_source_trace
 
 INITIAL_PROJECT = "2027-01-01"
 ACTION = "recalculate_pricing_scenario"
@@ -202,7 +203,14 @@ def main():
     subprocess.run(command, check=True)
     result = directory / "Reform_SO_Line_Prices.xlsx"
     write_comparison(reference, result, directory / "Reform_palyginimas_su_V10.csv")
-    print(f"Excel formulas written: {add_price_formulas(result)}")
+    from reform_so_line_prices import FPACK_LABOUR_MIN, FPACK_LABOUR_MAX, FPACK_LABOUR_COST_DIVISOR
+
+    calculation_formulas = add_price_formulas(result)
+    traced, unresolved = add_source_trace(
+        result, state / TAMARA_INPUT_DIR / TAMARA_SOURCE_NAME, reference, settings,
+        (FPACK_LABOUR_MIN, FPACK_LABOUR_MAX, FPACK_LABOUR_COST_DIVISOR),
+    )
+    print(f"Excel formulas written: {calculation_formulas}; source references written: {traced}; audit gaps: {unresolved}")
 
 
 if __name__ == "__main__":
