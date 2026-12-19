@@ -206,7 +206,54 @@ def add_source_trace(path, tamara_path, reference_path, settings, fpack_limits):
             else:
                 calculator.append([prefix, value, calculator_path.name])
 
-        add_settings(json.loads(calculator_path.read_text(encoding="utf-8")))
+        settings_snapshot = json.loads(calculator_path.read_text(encoding="utf-8"))
+        add_settings(settings_snapshot)
+
+        from cabinet_parts_price_v1 import CABINET_PARTS_PARAMETERS_PATH, parse_color, parse_dimensions
+        from cabinet_parts_price_parameters import load_parameters
+        from pricing_excel_calculators import add_calculators
+        import price_calculators
+
+        params = load_parameters(CABINET_PARTS_PARAMETERS_PATH)
+        cabinet_config = {
+            "BACK rate": params.back_rate_per_m2,
+            "Processing rate": params.processing_rate_per_m2,
+            "WW material rate": params.ww_material_rate_per_m2,
+            "BB material rate": params.bb_material_rate_per_m2,
+            "NO material rate": params.no_material_rate_per_m2,
+            "Small part threshold": params.small_part_threshold_m2,
+            "Small part surcharge": params.small_part_surcharge,
+            "Furnix markup": params.furnix_markup_percent,
+            "Output decimals": params.output_decimals,
+        }
+        cabinet_rows = {}
+        for _, line in rows(original["BOM COMPONENT COSTS"]):
+            if line["Cost Source"] == "CABINET PART CALCULATION":
+                sku = str(line["Purchased Component SKU"])
+                dimensions = parse_dimensions(sku)
+                if dimensions is not None:
+                    cabinet_rows[sku] = (sku, *([None] * 12),
+                                         "BACK" if "BACK" in sku.upper() else "STANDARD",
+                                         parse_color(sku), *dimensions)
+
+        matched, unmatched = add_calculators(
+            book, original, settings_snapshot, price_calculators.source("panel"),
+            price_calculators.source("shelf"), cabinet_rows.values(), cabinet_config,
+            price_calculators, comparable, source_sheet, put, formulas,
+        )
+        checks = source_sheet(book, "Detalių formulių patikra",
+                              ["Skaičiuoklė arba šaltinis", "Susietos eilutės", "Dar nesusietos eilutės"])
+        checks.column_dimensions["A"].width = 68
+        for label, count in matched.items():
+            checks.append([label, count, None])
+        for label, count in unmatched.items():
+            checks.append([label, None, count])
+        if not unmatched:
+            for gap in list(gaps):
+                if gap[0] == used.title and (gap[1].startswith("CALCULATOR:") or gap[1] in (
+                    "CABINET PART CALCULATION", "Historical shelf quote: U + R + S"
+                )):
+                    del gaps[gap]
     audit = source_sheet(book, "Atsekamumo patikra", ["Lapas", "Saltinis / dedamoji", "Ribojimas", "Skaicius"])
     audit.column_dimensions["B"].width = 63
     audit.column_dimensions["C"].width = 56
