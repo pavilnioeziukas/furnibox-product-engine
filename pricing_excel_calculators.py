@@ -4,10 +4,10 @@ from decimal import Decimal, ROUND_HALF_UP
 import re
 
 PANEL_STEPS = {
-    "Medziaga": (0, "C"),
+    "Medžiaga": (0, "C"),
     "Bazinis darbas": (1, "D"),
     "Fiksuota dalis": (2, "E"),
-    "Pakuote W": (4, "F"),
+    "Pakuotė W": (4, "F"),
     "Papildomas darbas X": (5, "G"),
     "Kainos korekcija": (6, "H"),
 }
@@ -15,30 +15,29 @@ PANEL_STEPS = {
 
 def add_calculators(book, original, settings, panel_source, shelf_source, cabinet_rows, cabinet_config, engine,
                     comparable, source_sheet, put, formulas):
-    rates = source_sheet(book, "Detaliu koeficientai", ["Saltinis", "Parametras", "Verte"])
+    rates = source_sheet(book, "Detalių koeficientai", ["Šaltinis", "Parametras", "Vertė"])
     rates.column_dimensions["A"].width = 38
     rates.column_dimensions["B"].width = 40
     ref = {}
     def rate(group, label, value):
         rates.append([group, label, value])
-        ref[group, label] = f"'Detaliu koeficientai'!$C${rates.max_row}"
+        ref[group, label] = f"'Detalių koeficientai'!$C${rates.max_row}"
     for group in ("panel", "shelf"):
         for code, value in settings[group].items():
             rate(group, code, value)
-    if ("panel", "price_correction") not in ref:
-        rate("panel", "price_correction", engine.defaults("panel")["price_correction"])
+    rate("panel", "price_correction", settings["panel"].get("price_correction", engine.defaults("panel")["price_correction"])) if ("panel","price_correction") not in ref else None
     for code, value in {"small_limit": .1, "medium_limit": .2, "small": 3, "medium": 1.5, "large": 1}.items():
         rate("shelf", code, value)
     for code, value in cabinet_config.items():
         rate("cabinet", code, value)
-    rate("Bendra", "Galutinis skaiciuokles antkainis %", settings.get("markup_percent", 0))
-    rate("Bendra", "mm� viename m�", 1_000_000)
-    area_factor = ref["Bendra", "mm� viename m�"]
-    panels = source_sheet(book, "Paneliu skaiciavimas", ["SKU", "Detale", "Ilgis mm", "Plotis mm", "Spalva", "Plotas m�", "Saltinis"])
-    shelf = source_sheet(book, "Lentynu skaiciavimas", ["SKU", "Seima", "Ilgis mm", "Plotis mm", "Pakuote R", "Kartonas S",
-                        "Saltinio daugiklis", "Plotas m�", "Ploto koeficientas", "Medine dalis U", "U + R + S", "Saltinis"])
-    cabinet = source_sheet(book, "Spinteliu detaliu skaiciavimas", ["SKU", "Tipas", "Spalva", "Ilgis mm", "Plotis mm",
-                          "Plotas m�", "Mazos detales priedas", "Furnix savikaina", "Furnibox pirkimo kaina", "Saltinis"])
+    rate("Bendra", "Galutinis skaičiuoklės antkainis %", settings.get("markup_percent", 0))
+    rate("Bendra", "mm² viename m²", 1_000_000)
+    area_factor = ref["Bendra", "mm² viename m²"]
+    panels = source_sheet(book, "Panelių skaičiavimas", ["SKU", "Detalė", "Ilgis mm", "Plotis mm", "Spalva", "Plotas m²", "Šaltinis"])
+    shelf = source_sheet(book, "Lentynų skaičiavimas", ["SKU", "Šeima", "Ilgis mm", "Plotis mm", "Pakuotė R", "Kartonas S",
+                        "Šaltinio daugiklis", "Plotas m²", "Ploto koeficientas", "Medinė dalis U", "U + R + S", "Šaltinis"])
+    cabinet = source_sheet(book, "Spintelių detalių skaičiavimas", ["SKU", "Tipas", "Spalva", "Ilgis mm", "Plotis mm",
+                          "Plotas m²", "Mažos detalės priedas", "Furnix savikaina", "Furnibox pirkimo kaina", "Šaltinis"])
     known_panels = {r["sku"].casefold(): r for r in panel_source["rows"]}
     known_shelves = defaultdict(list)
     families = defaultdict(set)
@@ -59,9 +58,9 @@ def add_calculators(book, original, settings, panel_source, shelf_source, cabine
         issuer = str(source or "")
         if not (issuer.startswith("CALCULATOR:") or issuer in ("CABINET PART CALCULATION","Historical shelf quote: U + R + S")):
             continue
-        label = str(sku).partition(" � ")[2]
-        sku = str(sku).partition(" � ")[0]
-        if "Paneliu skaiciuokle" in issuer:
+        label = str(sku).partition(" · ")[2]
+        sku = str(sku).partition(" · ")[0]
+        if "Panelių skaičiuoklė" in issuer:
             row = known_panels.get(str(top).casefold())
             if not row or label not in PANEL_STEPS:
                 gaps[issuer]+=1
@@ -69,8 +68,8 @@ def add_calculators(book, original, settings, panel_source, shelf_source, cabine
             index,_ = PANEL_STEPS[label]
             result = engine.calculate("panel", row, settings["panel"])
             area = result["area"]
-            field = {"Medziaga":row["color"],"Bazinis darbas":"work","Fiksuota dalis":"fixed",
-                     "Pakuote W":"packaging","Papildomas darbas X":"extra_work","Kainos korekcija":"price_correction"}[label]
+            field = {"Medžiaga":row["color"],"Bazinis darbas":"work","Fiksuota dalis":"fixed",
+                     "Pakuotė W":"packaging","Papildomas darbas X":"extra_work","Kainos korekcija":"price_correction"}[label]
             factor = 1 if field in ("fixed","price_correction") else area
             amount = result["parts"][index][1]
             if not comparable(raw_price,amount/factor):
@@ -84,7 +83,7 @@ def add_calculators(book, original, settings, panel_source, shelf_source, cabine
             put(formulas,"BOM COMPONENT COSTS",f"G{n}",ref["panel",field],raw_price)
             if factor!=1 or field not in ("fixed","price_correction"):
                 put(formulas,"BOM COMPONENT COSTS",f"E{n}",f"'{panels.title}'!F{i}",area)
-            found["Paneles"]+=1
+            found["Panelės"]+=1
         elif issuer=="CABINET PART CALCULATION":
             row=cabinets.get(sku.casefold())
             if not row:
@@ -102,7 +101,7 @@ def add_calculators(book, original, settings, panel_source, shelf_source, cabine
                 gaps[issuer]+=1
                 continue
             if sku not in cabinet_indices:
-                cabinet.append([sku,kind,color,length,width,area,surcharge,cost,result,"Cabinet Parts Pricing � CABINET PART PRICES"])
+                cabinet.append([sku,kind,color,length,width,area,surcharge,cost,result,"Cabinet Parts Pricing · CABINET PART PRICES"])
                 i=cabinet_indices[sku]=len(cabinet_indices)+2
                 back=ref["cabinet","BACK rate"];work=ref["cabinet","Processing rate"]
                 threshold=ref["cabinet","Small part threshold"]; extra=ref["cabinet","Small part surcharge"]
@@ -115,7 +114,7 @@ def add_calculators(book, original, settings, panel_source, shelf_source, cabine
                     ("I",f"ROUND(H{i}*(1+{markup}/100),{digits})",result)):
                     put(formulas,cabinet.title,f"{address}{i}",expr,value)
             put(formulas,"BOM COMPONENT COSTS",f"G{n}",f"'{cabinet.title}'!I{cabinet_indices[sku]}",raw_price)
-            found["Spinteliu detales"]+=1
+            found["Spintelių detalės"]+=1
         else:
             candidates=known_shelves.get(sku.casefold(),[])
             if not candidates:
@@ -125,7 +124,7 @@ def add_calculators(book, original, settings, panel_source, shelf_source, cabine
                     family="SREW-SHELF-"+(family or "PAPR")
                     if len(families[market,family])==1:
                         R,S=next(iter(families[market,family]))
-                        candidates=[dict(kind=family,length=float(length.replace(",",".")),width=float(width.replace(",",".")),packaging=R,cardboard=S,source_multiplier=1,source_row="SKU matmenys ir seimos R/S")]
+                        candidates=[dict(kind=family,length=float(length.replace(",",".")),width=float(width.replace(",",".")),packaging=R,cardboard=S,source_multiplier=1,source_row="SKU matmenys ir šeimos R/S")]
             options={}
             for row in candidates:
                 out=engine.calculate("shelf",row,settings["shelf"])
@@ -133,7 +132,7 @@ def add_calculators(book, original, settings, panel_source, shelf_source, cabine
                 if not parts:
                     continue
                 _, coeff, multiplier, U, R, S=parts
-                column, value = ("E",R) if label=="Pakuote R" else ("F",S) if label=="Kartonas S" else (
+                column, value = ("E",R) if label=="Pakuotė R" else ("F",S) if label=="Kartonas S" else (
                     ("K",out["total"]) if not label and issuer=="Historical shelf quote: U + R + S" else ("J",U))
                 sig=(sku,row["kind"],row["length"],row["width"],R,S,multiplier)
                 if comparable(raw_price,value):
@@ -144,7 +143,7 @@ def add_calculators(book, original, settings, panel_source, shelf_source, cabine
             sig,(row,area,coeff,U,column)=next(iter(options.items()))
             _,family,_,_,R,S,multiplier=sig
             if sig not in shelf_indices:
-                shelf.append([*sig,area,coeff,U,U+R+S,f'{shelf_source["source"]} � {row.get("source_row","")}'])
+                shelf.append([*sig,area,coeff,U,U+R+S,f'{shelf_source["source"]} · {row.get("source_row","")}'])
                 i=shelf_indices[sig]=len(shelf_indices)+2
                 small=ref["shelf","small"]; medium=ref["shelf","medium"]; large=ref["shelf","large"]
                 small_limit=ref["shelf","small_limit"]; medium_limit=ref["shelf","medium_limit"]; tariff=ref["shelf",family]
@@ -158,7 +157,6 @@ def add_calculators(book, original, settings, panel_source, shelf_source, cabine
             found["Lentynos"]+=1
     for n,r in enumerate(original["SO LINE PRICES"].iter_rows(min_row=2,values_only=True),2):
         if comparable(r[18],settings.get("markup_percent",0)) and r[20]:
-            put(formulas,"SO LINE PRICES",f"S{n}",ref["Bendra","Galutinis skaiciuokles antkainis %"],r[18])
+            put(formulas,"SO LINE PRICES",f"S{n}",ref["Bendra","Galutinis skaičiuoklės antkainis %"],r[18])
     return found,gaps
-
 
