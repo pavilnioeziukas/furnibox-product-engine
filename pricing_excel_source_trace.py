@@ -74,7 +74,7 @@ def add_source_trace(path, tamara_path, reference_path, settings, fpack_limits):
             idx = purchase.max_row
             if isinstance(factor, (int, float)) and comparable(price, amount * factor):
                 put(formulas, purchase.title, f"D{idx}", f"B{idx}*C{idx}", price)
-                matches[str(sku)].append((idx, price))
+                matches[str(sku).strip().casefold()].append((idx, price, row.get("Price Source")))
 
     used = source_sheet(book, "Taikytos vieneto kainos", ["SKU", "Vieneto kaina", "Kainos saltinis", "Atsekamumas"])
     used.column_dimensions["C"].width = 65
@@ -89,9 +89,12 @@ def add_source_trace(path, tamara_path, reference_path, settings, fpack_limits):
             continue
         key = (sku, price, source)
         if key not in used_keys:
-            candidates = [i for i, value in matches[sku] if comparable(price, value)]
-            authoritative = str(source or "").startswith("PRODUCTION ODOO LAST PURCHASE PRICE")
-            if authoritative and len(candidates) == 1:
+            price_source, _, purchase_sku = str(source or "").partition(" / PURCHASE SKU ")
+            candidates = [
+                i for i, value, input_source in matches[(purchase_sku or sku).strip().casefold()]
+                if input_source == price_source and comparable(price, value)
+            ]
+            if len(candidates) == 1:
                 trace = "Tamaros pirkimo kainos"
             else:
                 trace = "Variklio ivestis arba tarpinis rezultatas"
@@ -110,8 +113,13 @@ def add_source_trace(path, tamara_path, reference_path, settings, fpack_limits):
         kind = "FPACK" if basis.startswith("FPACK packing labour") else "standartinis" if basis in (
             "Category tariff sum", "Historical reference category tariffs"
         ) else basis
-        return tuple(r[k] for k in ("Top SKU", "Application Level", "Pricing Rule SKU",
-                                    "Category ID", "Category Name", "Multiplier")) + (kind,)
+        category = r["Category ID"]
+        if category == f'HISTORICAL-{r["Pricing Rule SKU"]}':
+            category = None
+        if r["Application Level"] == "NESTED COMPONENT":
+            kind = "NESTED COMPONENT"
+        return (r["Top SKU"], r["Application Level"], r["Pricing Rule SKU"],
+                category, r["Category Name"], r["Multiplier"], kind)
 
     base = defaultdict(list)
     for n, row in rows(reference["BOM CATEGORY BREAKDOWN"]):
@@ -162,8 +170,9 @@ def add_source_trace(path, tamara_path, reference_path, settings, fpack_limits):
     non_bom = {}
     for n, row in rows(original["NON-BOM RULES"]):
         non_bom[str(row["SKU"])] = (n, row)
-        if str(row["SKU"]) in matches:
-            choices = [i for i, v in matches[str(row["SKU"])] if comparable(row["Purchase Price"], v)]
+        purchase_key = str(row["SKU"]).strip().casefold()
+        if purchase_key in matches:
+            choices = [i for i, v, _ in matches[purchase_key] if comparable(row["Purchase Price"], v)]
             if len(choices) == 1:
                 put(formulas, "NON-BOM RULES", f"E{n}", f"'Tamaros pirkimo kainos'!D{choices[0]}", row["Purchase Price"])
         expected = sum(row[field] or 0 for field in ("Purchase Price","Pack Preparation","Storage","Bag","Sticker"))
