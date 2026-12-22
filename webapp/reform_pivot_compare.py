@@ -459,7 +459,7 @@ def production_reference(rows):
                         ['default_code', 'product_tmpl_id', 'uom_id']) if parents else []
         templates = sorted({p['product_tmpl_id'][0] for p in products})
         boms = read('mrp.bom', [('active', '=', True), ('product_tmpl_id', 'in', templates)],
-                    ['product_tmpl_id', 'product_id', 'product_qty', 'product_uom_id']) if templates else []
+                    ['product_tmpl_id', 'product_id', 'product_qty', 'product_uom_id', 'sequence', 'company_id']) if templates else []
         bom_ids = [b['id'] for b in boms]
         lines = read('mrp.bom.line', [('bom_id', 'in', bom_ids)],
                      ['bom_id', 'product_id', 'product_qty', 'product_uom_id',
@@ -489,12 +489,16 @@ def production_reference(rows):
         product = matches[0]
         candidates = [b for b in by_template[product['product_tmpl_id'][0]]
                       if not b['product_id'] or b['product_id'][0] == product['id']]
-        if len(candidates) != 1:
-            if candidates:
-                ids = ', '.join(str(b['id']) for b in candidates)
-                issues.append({'sku': sku, 'reason': f'Multiple active BOMs: {ids}.'})
+        candidates = [b for b in candidates if not b['company_id'] or b['company_id'][0] == 1]
+        if not candidates:
             continue
-        bom = candidates[0]
+        priority = min(b['sequence'] for b in candidates)
+        preferred = [b for b in candidates if b['sequence'] == priority]
+        if len(preferred) != 1:
+            ids = ', '.join(str(b['id']) for b in preferred)
+            issues.append({'sku': sku, 'reason': f'Active BOMs with the same highest priority ({priority}): {ids}.'})
+            continue
+        bom = preferred[0]
         base = Decimal(str(bom['product_qty']))
         if base <= 0 or bom['product_uom_id'] != product['uom_id']:
             issues.append({'sku': sku, 'reason': f'BOM {bom["id"]} has an incompatible output quantity or unit.'})
