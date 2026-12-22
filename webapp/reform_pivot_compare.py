@@ -340,6 +340,8 @@ def displayed_report(before, saved, scope=None):
     selected = scope if scope in ('uploaded', 'all') else saved.get('scope', 'uploaded')
     report = compare(before, after, selected)
     report['non_bom'] = saved.get('non_bom')
+    if 'production' in saved:
+        report['production'] = saved['production']
     return report
 
 
@@ -350,7 +352,7 @@ def schema(conn):
     conn.execute('CREATE TABLE IF NOT EXISTS pivot_comparisons (id TEXT PRIMARY KEY, reference_id TEXT, filename TEXT, actor TEXT, created TEXT, sha256 TEXT, payload BLOB)')
 
 
-def save_reference(conn, rows, label, filename, sha256, reference_id=None):
+def save_reference(conn, rows, label, filename, sha256, reference_id=None, captured_at=None):
     schema(conn)
     key = reference_id or secrets.token_hex(16)
     existing = conn.execute('SELECT * FROM pivot_references WHERE id=?', (key,)).fetchone()
@@ -359,14 +361,20 @@ def save_reference(conn, rows, label, filename, sha256, reference_id=None):
             raise ValueError('An immutable reference with this identifier already exists.')
         return key
     conn.execute('INSERT INTO pivot_references VALUES (?,?,?,?,?,?,?)',
-                 (key, label, filename, owner() if has_request_context() else 'Furnibox import', now(), sha256, pack(rows)))
+                 (key, label, filename, owner() if has_request_context() else 'Furnibox import', captured_at or now(), sha256, pack(rows)))
     return key
 
 
 def reference(conn, key=None):
     schema(conn)
-    return (conn.execute('SELECT * FROM pivot_references WHERE id=?', (key,)).fetchone() if key else
-            conn.execute('SELECT * FROM pivot_references ORDER BY created DESC LIMIT 1').fetchone())
+    if not key:
+        return conn.execute(
+            'SELECT * FROM pivot_references WHERE filename <> ? ORDER BY created DESC LIMIT 1',
+            ('odoo-production',)).fetchone()
+    row = conn.execute('SELECT * FROM pivot_references WHERE id=?', (key,)).fetchone()
+    if row and row['filename'] == 'odoo-production' and has_request_context() and not admin():
+        abort(404)
+    return row
 
 
 def upload(candidate=False):
@@ -400,7 +408,7 @@ def page(result_id=None, issues=None, status=200):
         number = min(number, pages)
         visible = changed[(number - 1) * 100:number * 100]
         base_count = len(unpack(ref['payload'])) if ref else 0
-        recent = conn.execute('SELECT p.id,p.filename,p.actor,p.created,c.actor AS confirmed_by,c.created AS confirmed_at,d.actor AS discarded_by,d.created AS discarded_at FROM pivot_comparisons p LEFT JOIN pivot_confirmations c ON c.result_id=p.id LEFT JOIN pivot_discards d ON d.result_id=p.id ORDER BY p.created DESC LIMIT 50').fetchall()
+        recent = conn.execute('SELECT p.id,p.filename,p.actor,p.created,r.label AS base_label,r.created AS base_created,r.filename AS base_file,c.actor AS confirmed_by,c.created AS confirmed_at,d.actor AS discarded_by,d.created AS discarded_at FROM pivot_comparisons p LEFT JOIN pivot_references r ON r.id=p.reference_id LEFT JOIN pivot_confirmations c ON c.result_id=p.id LEFT JOIN pivot_discards d ON d.result_id=p.id WHERE ? OR r.filename IS NULL OR r.filename <> ? ORDER BY p.created DESC LIMIT 50', (admin(), 'odoo-production')).fetchall()
     return render_template('reform_pivot_compare.html', reference=ref, base_count=base_count,
                            result=item, summary=summary, rows=visible, issues=(issues or [])[:200],
                            issue_count=len(issues or []), query=query, page=number, pages=pages,
@@ -432,6 +440,81 @@ def pivot_reference_upload():
         return page(issues=[{'row': '', 'sku': '', 'material': '', 'reason': str(exc)}], status=400)
 
 
+def production_reference(rows):
+    """Read active Odoo BOMs for the uploaded parent SKUs."""
+    from collections import defaultdict
+    from urllib.parse import urlsplit
+    from xmlrpc.client import Error
+
+    from config import load_settings
+    from odoo_client import OdooClient
+
+    parents = sorted({row['sku'] for row in rows})
+    try:
+        settings = load_settings()
+        if urlsplit(settings.url).hostname != 'odoo.furnibox.lt':
+            raise ValueError('Production host required')
+        read = OdooClient(settings).search_read_all
+        products = read('product.product', [('default_code', 'in', parents)],
+                        ['default_code', 'product_tmpl_id', 'uom_id']) if parents else []
+        templates = sorted({p['product_tmpl_id'][0] for p in products})
+        boms = read('mrp.bom', [('active', '=', True), ('product_tmpl_id', 'in', templates)],
+                    ['product_tmpl_id', 'product_id', 'product_qty', 'product_uom_id']) if templates else []
+        bom_ids = [b['id'] for b in boms]
+        lines = read('mrp.bom.line', [('bom_id', 'in', bom_ids)],
+                     ['bom_id', 'product_id', 'product_qty', 'product_uom_id',
+                      'bom_product_template_attribute_value_ids']) if bom_ids else []
+        component_ids = sorted({line['product_id'][0] for line in lines if line['product_id']})
+        components = read('product.product', [('id', 'in', component_ids)],
+                          ['default_code', 'uom_id'], context={'active_test': False}) if component_ids else []
+    except (ValueError, Error, OSError, RuntimeError) as exc:
+        raise ValueError('Could not read the Furnibox Odoo Production baseline.') from exc
+
+    by_code, by_template, by_bom = defaultdict(list), defaultdict(list), defaultdict(list)
+    for product in products:
+        by_code[product['default_code']].append(product)
+    for bom in boms:
+        by_template[bom['product_tmpl_id'][0]].append(bom)
+    for line in lines:
+        by_bom[line['bom_id'][0]].append(line)
+    by_id = {p['id']: p for p in components}
+
+    snapshot, issues, matched = [], [], {}
+    for sku in parents:
+        matches = by_code[sku]
+        if len(matches) != 1:
+            if matches:
+                issues.append({'sku': sku, 'reason': 'More than one active product has this SKU.'})
+            continue
+        product = matches[0]
+        candidates = [b for b in by_template[product['product_tmpl_id'][0]]
+                      if not b['product_id'] or b['product_id'][0] == product['id']]
+        if len(candidates) != 1:
+            if candidates:
+                ids = ', '.join(str(b['id']) for b in candidates)
+                issues.append({'sku': sku, 'reason': f'Multiple active BOMs: {ids}.'})
+            continue
+        bom = candidates[0]
+        base = Decimal(str(bom['product_qty']))
+        if base <= 0 or bom['product_uom_id'] != product['uom_id']:
+            issues.append({'sku': sku, 'reason': f'BOM {bom["id"]} has an incompatible output quantity or unit.'})
+            continue
+        quantities = defaultdict(Decimal)
+        for line in by_bom[bom['id']]:
+            component = by_id.get(line['product_id'][0]) if line['product_id'] else None
+            if (not component or not code(component['default_code']) or
+                    line['product_uom_id'] != component['uom_id'] or
+                    line['bom_product_template_attribute_value_ids']):
+                issues.append({'sku': sku, 'reason': f'BOM {bom["id"]} line {line["id"]} requires component, unit or variant review.'})
+                break
+            quantities[code(component['default_code'])] += Decimal(str(line['product_qty']))
+        else:
+            matched[sku] = bom['id']
+            snapshot.extend({'sku': sku, 'material': material, 'quantity': str(quantity / base), 'row': None}
+                            for material, quantity in sorted(quantities.items()))
+    return snapshot, issues, matched
+
+
 @reform.post('/pivot-compare')
 def pivot_compare_upload():
     try:
@@ -439,13 +522,33 @@ def pivot_compare_upload():
         cards = parse_non_bom(raw)
         if not rows and not cards:
             raise PivotError([{'row': '', 'sku': '', 'material': '', 'reason': 'Supply BOM Pivot rows or Non-BOM items.'}])
+        source = request.form.get('baseline_source', 'v10')
+        if source not in ('v10', 'production'):
+            abort(400, 'Unknown comparison baseline.')
+        if source == 'production' and not admin():
+            abort(403)
+        if source == 'production':
+            old_rows, issues, bom_ids = production_reference(rows)
+            captured_at = now()
         with db() as conn:
-            ref = reference(conn, request.form.get('reference_id', ''))
+            if source == 'production':
+                digest = hashlib.sha256(json.dumps(old_rows, sort_keys=True).encode()).hexdigest()
+                ref_id = save_reference(conn, old_rows, 'Odoo Production', 'odoo-production', digest, captured_at=captured_at)
+                ref = reference(conn, ref_id)
+                blocked = {item['sku'] for item in issues}
+                compared_rows = [row for row in rows if row['sku'] not in blocked]
+            else:
+                ref = reference(conn, request.form.get('reference_id', ''))
+                if ref and ref['filename'] == 'odoo-production':
+                    abort(400, 'Choose a workbook baseline.')
+                compared_rows = rows
             if not ref:
                 abort(409, 'Choose an existing reference Pivot before uploading the new version.')
             selected = 'all' if request.form.get('scope') == 'all' else 'uploaded'
-            report = compare(unpack(ref['payload']), rows, selected)
-            report['uploaded_rows'] = rows
+            report = compare(unpack(ref['payload']), compared_rows, selected)
+            report['uploaded_rows'] = compared_rows
+            if source == 'production':
+                report['production'] = {'issues': issues, 'bom_ids': bom_ids, 'captured_at': captured_at}
             report['non_bom'] = check_non_bom(cards, baseline(conn), rows)
             key = secrets.token_hex(16)
             conn.execute('INSERT INTO pivot_comparisons VALUES (?,?,?,?,?,?,?)',
@@ -491,6 +594,8 @@ def pivot_compare_confirm(result_id):
             if scope not in ('uploaded', 'all'):
                 abort(400, 'Choose a comparison scope.')
             report = displayed_report(unpack(ref['payload']), unpack(item['payload']), scope)
+            if (report.get('production') or {}).get('issues'):
+                abort(409, 'Resolve the flagged Odoo BOMs before submitting.')
             expected = confirmation_digest(ref, item, report)
             if request.form.get('package_digest') != expected:
                 abort(409, 'The reviewed package does not match. Refresh and review the result.')
