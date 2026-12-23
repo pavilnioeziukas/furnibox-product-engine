@@ -350,6 +350,7 @@ def schema(conn):
     conn.execute('CREATE TABLE IF NOT EXISTS pivot_confirmations (result_id TEXT PRIMARY KEY, actor TEXT NOT NULL, created TEXT NOT NULL, package_digest TEXT NOT NULL, payload BLOB NOT NULL)')
     conn.execute('CREATE TABLE IF NOT EXISTS pivot_references (id TEXT PRIMARY KEY, label TEXT, filename TEXT, actor TEXT, created TEXT, sha256 TEXT, payload BLOB)')
     conn.execute('CREATE TABLE IF NOT EXISTS pivot_comparisons (id TEXT PRIMARY KEY, reference_id TEXT, filename TEXT, actor TEXT, created TEXT, sha256 TEXT, payload BLOB)')
+    conn.execute('CREATE TABLE IF NOT EXISTS pivot_originals (result_id TEXT PRIMARY KEY NOT NULL REFERENCES pivot_comparisons(id), workbook BLOB NOT NULL)')
 
 
 def save_reference(conn, rows, label, filename, sha256, reference_id=None, captured_at=None):
@@ -408,7 +409,7 @@ def page(result_id=None, issues=None, status=200):
         number = min(number, pages)
         visible = changed[(number - 1) * 100:number * 100]
         base_count = len(unpack(ref['payload'])) if ref else 0
-        recent = conn.execute('SELECT p.id,p.filename,p.actor,p.created,r.label AS base_label,r.created AS base_created,r.filename AS base_file,c.actor AS confirmed_by,c.created AS confirmed_at,d.actor AS discarded_by,d.created AS discarded_at FROM pivot_comparisons p LEFT JOIN pivot_references r ON r.id=p.reference_id LEFT JOIN pivot_confirmations c ON c.result_id=p.id LEFT JOIN pivot_discards d ON d.result_id=p.id WHERE ? OR r.filename IS NULL OR r.filename <> ? ORDER BY p.created DESC LIMIT 50', (admin(), 'odoo-production')).fetchall()
+        recent = conn.execute('SELECT p.id,p.filename,p.actor,p.created, (? OR p.actor = ?) AS can_download_original, EXISTS (SELECT 1 FROM pivot_originals o WHERE o.result_id=p.id) AS has_original, r.label AS base_label,r.created AS base_created,r.filename AS base_file,c.actor AS confirmed_by,c.created AS confirmed_at,d.actor AS discarded_by,d.created AS discarded_at FROM pivot_comparisons p LEFT JOIN pivot_references r ON r.id=p.reference_id LEFT JOIN pivot_confirmations c ON c.result_id=p.id LEFT JOIN pivot_discards d ON d.result_id=p.id WHERE ? OR r.filename IS NULL OR r.filename <> ? ORDER BY p.created DESC LIMIT 50', (admin(), owner(), admin(), 'odoo-production')).fetchall()
     return render_template('reform_pivot_compare.html', reference=ref, base_count=base_count,
                            result=item, summary=summary, rows=visible, issues=(issues or [])[:200],
                            issue_count=len(issues or []), query=query, page=number, pages=pages,
@@ -557,6 +558,7 @@ def pivot_compare_upload():
             key = secrets.token_hex(16)
             conn.execute('INSERT INTO pivot_comparisons VALUES (?,?,?,?,?,?,?)',
                          (key, ref['id'], filename, owner(), now(), hashlib.sha256(raw).hexdigest(), pack(report)))
+            conn.execute('INSERT INTO pivot_originals (result_id, workbook) VALUES (?,?)', (key, raw))
         return redirect(url_for('reform.pivot_compare_result', result_id=key))
     except PivotError as exc:
         return page(issues=exc.issues, status=400)
@@ -670,6 +672,29 @@ def pivot_compare_template():
     wb.save(data)
     data.seek(0)
     return send_file(data, as_attachment=True, download_name='Reform-Pivot-Comparison-Template.xlsx')
+
+
+@reform.get('/pivot-compare/results/<result_id>/original')
+def pivot_compare_original(result_id):
+    with db() as conn:
+        schema(conn)
+        item = conn.execute(
+            'SELECT p.filename, o.workbook FROM pivot_originals o '
+            'JOIN pivot_comparisons p ON p.id=o.result_id '
+            'WHERE o.result_id=? AND (? OR p.actor=?)',
+            (result_id, admin(), owner()),
+        ).fetchone()
+        if not item:
+            abort(404)
+    mime = ('application/vnd.ms-excel.sheet.macroEnabled.12'
+            if item['filename'].lower().endswith('.xlsm')
+            else 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    response = send_file(io.BytesIO(item['workbook']), mimetype=mime, as_attachment=True,
+                         download_name=item['filename'], max_age=0)
+    response.cache_control.no_store = True
+    response.cache_control.private = True
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
 
 
 @reform.get('/pivot-compare/results/<result_id>/download')

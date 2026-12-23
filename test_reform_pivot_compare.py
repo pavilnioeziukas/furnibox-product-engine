@@ -73,6 +73,38 @@ def test_reference_replacement_does_not_rewrite_existing_report(setup):
         assert conn.execute('SELECT count(*) FROM pivot_references').fetchone()[0] == 2
 
 
+def test_original_download_preserves_bytes_and_checks_owner(setup):
+    app, outsider = setup
+    app.config['REFORM_ADMIN_ENABLED'] = True
+    admin = app.test_client()
+    with admin.session_transaction() as session:
+        session['authenticated'] = True
+    uploader = login(app, 'other', 'other-password')
+    rid = seed(admin, [('P', 'C', 1)])
+    original = xlsx([('P', 'C', 2)])
+    result = send(uploader, 'pivot-compare', original, reference_id=rid)
+    assert result.status_code == 200
+    url = result.request.path + '/original'
+    history = '/reform/pivot-compare?view=history'
+
+    for client in (uploader, admin):
+        assert 'Download original' in client.get(history).text
+        response = client.get(url)
+        assert response.status_code == 200
+        assert response.data == original
+        assert response.headers['Content-Disposition'] == 'attachment; filename=Poul.xlsx'
+        assert response.cache_control.no_store
+
+    assert outsider.get(url).status_code == 404
+    assert 'Download original' not in outsider.get(history).text
+    assert app.test_client().get(url).status_code == 302
+
+    with app.app_context(), db() as conn:
+        conn.execute('DELETE FROM pivot_originals')
+    assert admin.get(url).status_code == 404
+    assert 'Original unavailable' in admin.get(history).text
+
+
 def test_row_order_numeric_codes_and_zero_are_compared_as_values():
     a = parse(xlsx([('SKU', 12345, 1), ('SKU', '00012', 2)]))
     b = parse(xlsx([('SKU', '00012', '2.0'), ('SKU', 12345, 0)]))
